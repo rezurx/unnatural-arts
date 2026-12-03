@@ -1,0 +1,76 @@
+/* The Unnatural Arts: site look for the page parts of each Experimental piece.
+   Only titles, text, labels, buttons and panels change here. Canvases and the art itself are left alone.
+   html.ua-embed is set when a piece is shown inside the site's frame (?embed=1); its own title and credit then hide,
+   because the page around it already shows them. */
+:root.ua-skin{
+  --ua-ink:#07080e; --ua-ink-2:#0e1019; --ua-line:#2b2a33;
+  --ua-bone:#f1e8d3; --ua-dim:#aaa392; --ua-faint:#6e6a60; --ua-gold:#d9bd7a;
+  --ua-display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --ua-body:"EB Garamond","Iowan Old Style",Georgia,serif;
+  --ua-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+
+/* ---------- the three crawler studies: Moreno Walker, Mothership, The Probe ---------- */
+.ua-skin[data-piece=crawler] body{background:var(--ua-ink)}
+.ua-skin[data-piece=crawler]{--acc:var(--ua-gold)}
+.ua-skin[data-piece=crawler] .kicker{font-family:var(--ua-mono);color:var(--ua-gold);letter-spacing:.14em}
+.ua-skin[data-piece=crawler] h1{font:700 clamp(32px,5.5vw,52px)/1.02 var(--ua-display);color:var(--ua-bone);letter-spacing:0}
+.ua-skin[data-piece=crawler] .lede{font:400 clamp(17px,2vw,19px)/1.55 var(--ua-body);color:var(--ua-dim)}
+.ua-skin[data-piece=crawler] .bar{font-family:var(--ua-mono);color:var(--ua-dim);border-color:var(--ua-line)}
+.ua-skin[data-piece=crawler] .bar b{color:var(--ua-gold)}
+.ua-skin[data-piece=crawler] .stage{border-color:var(--ua-line)}
+.ua-skin[data-piece=crawler] .code{border-color:var(--ua-line);background:var(--ua-ink-2)}
+.ua-skin[data-piece=crawler] .code-head{border-color:var(--ua-line);color:var(--ua-dim);font-family:var(--ua-mono)}
+.ua-skin[data-piece=crawler] footer p{font:400 16px/1.55 var(--ua-body);color:var(--ua-faint)}
+
+/* ---------- Footnote Walker (the page of text inside the stage is part of the piece and is not touched) ---------- */
+.ua-skin[data-piece=footnote]{--ground:var(--ua-ink)}
+.ua-skin[data-piece=footnote] header h1{font:700 clamp(32px,5.5vw,52px)/1.02 var(--ua-display);color:var(--ua-bone);letter-spacing:0}
+.ua-skin[data-piece=footnote] header .lede{font:400 clamp(17px,2vw,19px)/1.55 var(--ua-body);color:var(--ua-dim)}
+.ua-skin[data-piece=footnote] .label{border-color:var(--ua-line);color:var(--ua-dim);font-family:var(--ua-mono)}
+.ua-skin[data-piece=footnote] .field label,.ua-skin[data-piece=footnote] .check{color:var(--ua-dim)}
+.ua-skin[data-piece=footnote] footer p{font:400 16px/1.55 var(--ua-body);color:var(--ua-faint)}
+
+/* ---------- shared buttons for the dark pieces ---------- */
+.ua-skin[data-piece=crawler] button,.ua-skin[data-piece=footnote] .controls button,.ua-skin[data-piece=grass] .bar button{
+  font-family:var(--ua-mono);color:var(--ua-gold);background:transparent;border:1px solid var(--ua-gold);
+  border-radius:0;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.ua-skin[data-piece=crawler] button:hover,.ua-skin[data-piece=footnote] .controls button:hover,.ua-skin[data-piece=grass] .bar button:hover{
+  background:var(--ua-gold);color:var(--ua-ink)}
+.ua-skin[data-piece=crawler] button[aria-pressed=true],.ua-skin[data-piece=footnote] .controls button[aria-pressed=true],
+.ua-skin[data-piece=grass] .bar button[aria-pressed=true],.ua-skin[data-piece=grass] .bar button.on{background:var(--ua-gold);color:var(--ua-ink)}
+.ua-skin[data-piece=crawler] :focus-visible,.ua-skin[data-piece=footnote] .controls :focus-visible,.ua-skin[data-piece=grass] :focus-visible{outline:2px solid var(--ua-gold)}
+.ua-skin[data-piece=crawler] input,.ua-skin[data-piece=footnote] .controls input[type=range],.ua-skin[data-piece=footnote] .controls input[type=checkbox]{accent-color:var(--ua-gold)}
+
+/* ---------- The Grass Remembers: the overlay labels and transport; the field stays as it is ---------- */
+.ua-skin[data-piece=grass] .hud h1{font:italic 500 32px/1 var(--ua-display);color:var(--ua-bone)}
+.ua-skin[data-piece=grass] .hud .ch{font-family:var(--ua-mono);color:var(--ua-gold)}
+.ua-skin[data-piece=grass] .hud p{font:400 15px/1.45 var(--ua-body);color:var(--ua-dim)}
+.ua-skin[data-piece=grass] .bar button{background:rgba(7,8,14,.72)}
+.ua-skin[data-piece=grass] .credit{font-family:var(--ua-mono);color:var(--ua-dim)}
+.ua-skin[data-piece=grass] .track i{background:var(--ua-gold)}
+
+/* ---------- Dot Press: a tool, so its whole interface takes the site look; the proof sheet keeps its inks ---------- */
+:root.ua-skin.ua-skin[data-piece=dotpress]{
+  color-scheme:dark;
+  --bg:var(--ua-ink); --panel:var(--ua-ink-2); --line:var(--ua-line); --fg:var(--ua-bone); --muted:var(--ua-dim);
+  --accent:var(--ua-gold); --accent-fg:var(--ua-ink); --stage:#05060a;
+  --font-display:var(--ua-display); --font-body:var(--ua-mono); --font-mono:var(--ua-mono);
+}
+.ua-skin[data-piece=dotpress] body{font-size:12.5px}
+.ua-skin[data-piece=dotpress] .brand{font-size:24px;font-weight:700;color:var(--ua-bone);letter-spacing:0}
+.ua-skin[data-piece=dotpress] .brand svg{color:var(--ua-gold)}
+.ua-skin[data-piece=dotpress] button,.ua-skin[data-piece=dotpress] .btn{border-radius:0;font-family:var(--ua-mono);letter-spacing:.04em}
+.ua-skin[data-piece=dotpress] button.primary{color:var(--ua-ink)}
+.ua-skin[data-piece=dotpress] .presets button{font-size:11px;overflow-wrap:anywhere}
+.ua-skin[data-piece=dotpress] .note{font:400 14px/1.5 var(--ua-body)}
+
+/* ---------- inside the site's frame ---------- */
+.ua-embed[data-piece=crawler] body{padding-top:14px}
+.ua-embed[data-piece=crawler] .kicker,.ua-embed[data-piece=crawler] h1,.ua-embed[data-piece=crawler] .lede,.ua-embed[data-piece=crawler] footer,
+.ua-embed[data-piece=footnote] header,.ua-embed[data-piece=footnote] footer,
+.ua-embed[data-piece=grass] .hud h1,.ua-embed[data-piece=grass] .hud p,.ua-embed[data-piece=grass] .credit,
+.ua-embed[data-piece=dotpress] .brand{display:none}
+.ua-embed[data-piece=footnote] body{padding-top:14px}
+.ua-skin[data-piece=grass] #sound{border-color:var(--ua-gold);color:var(--ua-gold)}
+.ua-skin[data-piece=footnote] .controls #sound{border-color:var(--ua-gold)}

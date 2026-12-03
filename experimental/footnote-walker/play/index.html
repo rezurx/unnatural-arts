@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Footnote Walker</title>
+<script>(function(d){d.classList.add('ua-skin');d.setAttribute('data-piece','footnote');if(/[?&]embed=1\b/.test(location.search))d.classList.add('ua-embed');})(document.documentElement);</script><link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a specimen sheet. Label and controls on top, then one large page of text the creature walks on. Single dark look by choice. */
+:root {
+  color-scheme: dark;
+  --ground: #0d1320;
+  --sheet: #111a2b;
+  --rule: #24304a;
+  --ink: #6f7c96;
+  --ink-strong: #dde4f2;
+  --ink-mid: #a3aec6;
+  --body-c: #7fe0ff;   /* set from the seed */
+  --leg-c: #ffb38a;    /* set from the seed */
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+html, body { background: var(--ground); }
+body {
+  color: var(--ink-mid);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+h1 {
+  font-family: var(--display); font-weight: 700; font-size: clamp(26px, 5vw, 40px);
+  line-height: 1.05; margin: 0; color: var(--ink-strong); letter-spacing: -0.01em; text-wrap: balance;
+}
+.lede { margin: 0; max-width: 62ch; color: var(--ink-mid); }
+.label {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 10px 0;
+  border-block: 1px solid var(--rule);
+  font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.label b { font-weight: 500; color: var(--body-c); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
+.field { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.field label, .check { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+.field output { color: var(--ink-strong); min-width: 2.5ch; font-variant-numeric: tabular-nums; }
+input[type="number"] {
+  width: 8ch; background: var(--sheet); color: var(--ink-strong); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 6px 8px; font: inherit;
+}
+input[type="range"] { width: 120px; max-width: 100%; accent-color: var(--body-c); }
+input[type="checkbox"] { accent-color: var(--body-c); }
+.check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+button {
+  font: inherit; color: var(--ink-strong); background: var(--sheet); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 6px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--body-c); }
+button[aria-pressed="true"] { border-color: var(--body-c); color: var(--body-c); }
+:focus-visible { outline: 2px solid var(--body-c); outline-offset: 2px; }
+
+.stage {
+  position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px;
+  padding: clamp(28px, 6vw, 64px) clamp(18px, 6vw, 72px);
+  cursor: crosshair; overflow: hidden;
+}
+.stage p {
+  margin: 0 0 1.5em; font-size: clamp(15px, 2.1vw, 20px); line-height: 2.25; color: var(--ink);
+}
+.stage p:last-child { margin-bottom: 0; }
+.w { transition: color 1.8s ease-out, text-shadow 1.8s ease-out; }
+.w.k { color: var(--ink-mid); border-bottom: 1px dotted var(--ink); }
+.w.k.read { border-bottom: 1px solid var(--body-c); color: var(--ink-strong); }
+.w.held {
+  color: var(--body-c); text-shadow: 0 0 12px var(--body-c);
+  transition: color 0.05s, text-shadow 0.05s;
+}
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+footer { font-size: 12px; color: var(--ink); max-width: 70ch; }
+footer p { margin: 0 0 4px; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../skin.css">
+
+<div class="wrap">
+  <header>
+    <h1>Footnote Walker</h1>
+    <p class="lede">A study in procedural walking. The creature is grown from one number, and it walks on the text that explains how it works.</p>
+  </header>
+
+  <p class="label" aria-live="off">
+    <span>No. <b id="l-seed">0</b></span>
+    <span>Name <b id="l-name">-</b></span>
+    <span><b id="l-segs">0</b> segments</span>
+    <span><b id="l-legs">0</b> legs</span>
+    <span><b id="l-steps">0</b> steps</span>
+    <span><b id="l-words">0</b> words touched</span>
+  </p>
+
+  <div class="controls">
+    <div class="field"><label for="seed">Seed</label><input id="seed" type="number" min="1" max="999999" step="1" value="4127"></div>
+    <button id="reroll" type="button">New creature</button>
+    <div class="field"><label for="pairs">Leg pairs</label><input id="pairs" type="range" min="1" max="8" step="1" value="4"><output id="pairs-o" for="pairs">4</output></div>
+    <div class="field"><label for="speed">Speed</label><input id="speed" type="range" min="0.4" max="2.5" step="0.1" value="1"><output id="speed-o" for="speed">1.0</output></div>
+    <label class="check"><input id="rig" type="checkbox"> Show the rig</label>
+    <button id="sound" type="button" aria-pressed="false">Turn sound on</button>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div id="text">
+      <p>This creature has no drawing of itself. It has a <b>seed</b>, and the seed picks everything: how many segments, how long each leg, which letters it wears.</p>
+      <p>The body is a <b>chain</b>. The head steers toward a word and every segment follows the one in front at a fixed distance, so the body bends like a rope being pulled.</p>
+      <p>Each leg has a resting spot beside its segment, called <b>home</b>. A planted <b>foot</b> stays where it is while the body moves on. When the foot is too far from home it lifts and takes a <b>step</b>, but only if its neighbours are on the ground. That one rule is the whole <b>gait</b>.</p>
+      <p>Feet look for words. A step <b>lands</b> on the nearest word it can reach, the word lights up, and its length picks a <b>note</b>.</p>
+      <p>The leg itself is solved backwards. The code knows where the hip is and where the foot is, then works out the <b>knees</b> in between. That trick is called inverse <b>kinematics</b>.</p>
+      <p>Click any word to send it there.</p>
+    </div>
+    <canvas id="cv" aria-hidden="true"></canvas>
+  </div>
+
+  <footer>
+    <p>Show the rig draws what the code sees: each leg's home spot, the ring a foot may stray inside before it must step, and the word the head is steering for.</p>
+    <p>A study made after seeing Slava Rybin's Crawlers. The creature, text and code here are original. Directed by Ian Moreno. Drawn in code by Claude, an AI.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+const TAU = Math.PI * 2;
+
+/* ---------- text as terrain: wrap every word in a span ---------- */
+const words = [];   // {el, key, x, y, w, h, holds, len}
+(function wrapWords() {
+  for (const p of $('text').querySelectorAll('p')) {
+    const out = document.createDocumentFragment();
+    for (const node of [...p.childNodes]) {
+      const key = node.nodeType === 1;
+      const parts = node.textContent.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { out.appendChild(document.createTextNode(' ')); continue; }
+        const s = document.createElement('span');
+        s.className = key ? 'w k' : 'w';
+        s.textContent = part;
+        out.appendChild(s);
+        words.push({ el: s, key, x: 0, y: 0, w: 0, h: 0, holds: 0, len: part.replace(/[^A-Za-z]/g, '').length || 1 });
+      }
+    }
+    p.textContent = '';
+    p.appendChild(out);
+  }
+})();
+const keys = words.filter(w => w.key);
+
+let W = 0, H = 0, S = 1;   // stage size in CSS px, creature scale
+function measure() {
+  const r = stage.getBoundingClientRect();
+  W = stage.clientWidth; H = stage.clientHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  S = Math.max(0.55, Math.min(1, W / 860));
+  for (const w of words) {
+    const b = w.el.getBoundingClientRect();
+    w.x = b.left - r.left - stage.clientLeft; w.y = b.top - r.top - stage.clientTop;
+    w.w = b.width; w.h = b.height;
+  }
+}
+
+/* ---------- seeded random ---------- */
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+const wrapA = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+
+/* ---------- the creature ---------- */
+let C = null;        // current creature
+let steps = 0; const touched = new Set();
+let speedMul = 1, showRig = false, paused = false, time = 0;
+
+function makeSpec(seed) {
+  const r = mulberry32(seed);
+  const cons = 'bdfgklmnprstvz', vow = 'aeiou';
+  let name = '';
+  const syl = 2 + Math.floor(r() * 2);
+  for (let i = 0; i < syl; i++) name += cons[Math.floor(r() * cons.length)] + vow[Math.floor(r() * vow.length)] + (r() < 0.35 ? cons[Math.floor(r() * cons.length)] : '');
+  const hue = Math.floor(r() * 360);
+  return {
+    seed, name: name.toUpperCase(),
+    nSeg: 6 + Math.floor(r() * 7),
+    pairs: 3 + Math.floor(r() * 4),
+    gap: 15 + r() * 7,
+    legLen: 84 + r() * 40,
+    profile: ['even', 'front', 'mid', 'rear'][Math.floor(r() * 4)],
+    bones: (() => { const a = 0.34 + r() * 0.1, b = 0.3 + r() * 0.08; return [a, b, 1 - a - b]; })(),
+    bend: 0.7 + r() * 0.5,
+    head: ['@', '&', '#', '%', '8', 'X'][Math.floor(r() * 6)],
+    knee: ['o', ':', '.', '*'][Math.floor(r() * 4)],
+    footG: ['+', 'v', 'x', "'"][Math.floor(r() * 4)],
+    bodyC: `hsl(${hue}, 88%, 72%)`,
+    legC: `hsl(${(hue + 100 + Math.floor(r() * 160)) % 360}, 78%, 68%)`,
+    root: 98 * Math.pow(2, Math.floor(r() * 8) / 12),
+    phase: r() * TAU,
+  };
+}
+
+function build(seed, pairsOverride) {
+  const spec = makeSpec(seed);
+  const pairs = pairsOverride || spec.pairs;
+  const nSeg = Math.max(spec.nSeg, pairs + 2);
+  const old = C;
+  const hx = old ? old.segs[0].x : Math.min(60, W * 0.15), hy = old ? old.segs[0].y : 40;
+  const ha = old ? old.ha : 0.6;
+  const segs = [];
+  for (let i = 0; i < nSeg; i++) segs.push({ x: hx - Math.cos(ha) * i * spec.gap * S, y: hy - Math.sin(ha) * i * spec.gap * S, a: ha });
+  const legs = [];
+  for (let i = 0; i < pairs; i++) {
+    const t = pairs === 1 ? 0.5 : i / (pairs - 1);
+    const seg = Math.round(1 + t * (nSeg - 3));
+    const f = { even: 1, front: 1.15 - 0.4 * t, mid: 0.8 + 0.45 * Math.sin(Math.PI * t), rear: 0.8 + 0.4 * t }[spec.profile];
+    for (const side of [-1, 1]) {
+      legs.push({ pair: i, seg, side, t01: t, len: spec.legLen * f, splay: lerp(0.95, 2.15, t),
+        fx: 0, fy: 0, sx: 0, sy: 0, tx: 0, ty: 0, st: -1, word: null, next: null, pts: [0, 0, 0, 0, 0, 0, 0, 0], hx: 0, hy: 0 });
+    }
+  }
+  if (old) for (const l of old.legs) release(l);
+  C = { spec, segs, legs, ha, tour: old ? old.tour : 0, target: null, userTarget: false, dwell: 0, speed: 0 };
+  for (const l of legs) { home(l); l.fx = l.hx; l.fy = l.hy; }
+  document.documentElement.style.setProperty('--body-c', spec.bodyC);
+  document.documentElement.style.setProperty('--leg-c', spec.legC);
+  $('l-seed').textContent = seed; $('l-name').textContent = spec.name;
+  $('l-segs').textContent = nSeg; $('l-legs').textContent = pairs * 2;
+  $('pairs').value = pairs; $('pairs-o').textContent = pairs;
+  if (!C.target) nextTarget();
+}
+
+function nextTarget() {
+  if (keys.every(k => k.el.classList.contains('read'))) keys.forEach(k => k.el.classList.remove('read'));
+  const k = keys[C.tour % keys.length]; C.tour++;
+  C.target = { x: k.x + k.w / 2, y: k.y + k.h / 2, word: k };
+  C.userTarget = false;
+}
+
+/* where a leg wants its foot to rest */
+function home(l) {
+  const s = C.segs[l.seg], len = l.len * S;
+  const a = s.a + l.side * l.splay;
+  const lead = len * 0.22 * Math.min(1, C.speed / (80 * S));
+  l.hx = s.x + Math.cos(a) * len * 0.62 + Math.cos(s.a) * lead;
+  l.hy = s.y + Math.sin(a) * len * 0.62 + Math.sin(s.a) * lead;
+}
+
+function release(l) {
+  if (l.word && --l.word.holds <= 0) { l.word.holds = 0; l.word.el.classList.remove('held'); }
+  l.word = null;
+}
+
+function canStep(l) {
+  for (const o of C.legs) {
+    if (o === l || o.st < 0) continue;
+    if (o.pair === l.pair) return false;                                   // partner across the body
+    if (o.side === l.side && Math.abs(o.pair - l.pair) === 1) return false; // neighbour on the same side
+  }
+  return true;
+}
+
+function startStep(l) {
+  const s = C.segs[l.seg], len = l.len * S;
+  let dx = l.hx - l.fx, dy = l.hy - l.fy; const d = Math.hypot(dx, dy) || 1;
+  let tx = l.hx + dx / d * len * 0.22, ty = l.hy + dy / d * len * 0.22;
+  // look for a word to stand on
+  let best = null, bd = len * 0.34, bx = 0, by = 0;
+  for (const w of words) {
+    const px = Math.max(w.x + 2, Math.min(tx, w.x + w.w - 2));
+    const py = Math.max(w.y + w.h * 0.3, Math.min(ty, w.y + w.h * 0.7));
+    const dd = dist(tx, ty, px, py);
+    if (dd < bd && dist(s.x, s.y, px, py) < len * 0.88) { bd = dd; best = w; bx = px; by = py; }
+  }
+  if (best) { tx = bx; ty = by; }
+  release(l);
+  l.next = best; l.sx = l.fx; l.sy = l.fy; l.tx = tx; l.ty = ty; l.st = 0;
+}
+
+function land(l) {
+  l.st = -1; l.fx = l.tx; l.fy = l.ty;
+  steps++; $('l-steps').textContent = steps;
+  const w = l.next; l.next = null;
+  if (w) {
+    l.word = w; w.holds++; w.el.classList.add('held');
+    if (!touched.has(w)) { touched.add(w); $('l-words').textContent = touched.size; }
+    note(w.len, l.fx / W, l.t01, 0.16);
+  } else note(-1, l.fx / W, l.t01, 0.05);
+}
+
+/* FABRIK: three bones from hip to foot. Start from a bent guess so the knees always fold the same way. */
+function solveLeg(l) {
+  const s = C.segs[l.seg], len = l.len * S, b = C.spec.bones, p = l.pts;
+  const b0 = b[0] * len, b1 = b[1] * len, b2 = b[2] * len;
+  const a = Math.atan2(l.fy - s.y, l.fx - s.x), bend = C.spec.bend * l.side;
+  p[0] = s.x; p[1] = s.y;
+  p[2] = p[0] + Math.cos(a - bend) * b0; p[3] = p[1] + Math.sin(a - bend) * b0;
+  p[4] = p[2] + Math.cos(a - bend * 0.15) * b1; p[5] = p[3] + Math.sin(a - bend * 0.15) * b1;
+  p[6] = p[4] + Math.cos(a + bend) * b2; p[7] = p[5] + Math.sin(a + bend) * b2;
+  if (dist(s.x, s.y, l.fx, l.fy) >= len) {          // out of reach: a straight leg
+    const cx = Math.cos(a), cy = Math.sin(a);
+    p[2] = s.x + cx * b0; p[3] = s.y + cy * b0; p[4] = p[2] + cx * b1; p[5] = p[3] + cy * b1; p[6] = p[4] + cx * b2; p[7] = p[5] + cy * b2;
+    return;
+  }
+  const pull = (i, j, L) => {   // move point j to distance L from point i
+    const dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], d = Math.hypot(dx, dy) || 1;
+    p[j] = p[i] + dx / d * L; p[j + 1] = p[i + 1] + dy / d * L;
+  };
+  for (let k = 0; k < 8; k++) {
+    p[6] = l.fx; p[7] = l.fy; pull(6, 4, b2); pull(4, 2, b1);   // backward, from the foot
+    p[0] = s.x; p[1] = s.y; pull(0, 2, b0); pull(2, 4, b1); pull(4, 6, b2);   // forward, from the hip
+  }
+}
+
+function update(dt) {
+  const c = C, head = c.segs[0], sp = c.spec;
+  time += dt;
+  // steer
+  const tg = c.target, d = dist(head.x, head.y, tg.x, tg.y);
+  if (c.dwell > 0) {
+    c.dwell -= dt; c.speed = lerp(c.speed, 0, 0.2);
+    if (c.dwell <= 0) nextTarget();
+  } else {
+    const want = Math.atan2(tg.y - head.y, tg.x - head.x) + 0.35 * Math.sin(time * 0.9 + sp.phase) * Math.min(1, d / 120);
+    const diff = wrapA(want - c.ha), turn = 2.8 * dt * Math.sqrt(speedMul);
+    c.ha += Math.max(-turn, Math.min(turn, diff));
+    const goal = 80 * S * speedMul * Math.max(0.25, Math.cos(diff)) * Math.min(1, 0.35 + d / (90 * S));
+    c.speed = lerp(c.speed, goal, 0.1);
+    if (d < 30 * S) {
+      c.dwell = c.userTarget ? 0.5 : 0.9;
+      if (tg.word && tg.word.key && !tg.word.el.classList.contains('read')) { tg.word.el.classList.add('read'); chord(); }
+    }
+  }
+  head.x += Math.cos(c.ha) * c.speed * dt; head.y += Math.sin(c.ha) * c.speed * dt; head.a = c.ha;
+  // every segment follows the one in front
+  const gap = sp.gap * S;
+  for (let i = 1; i < c.segs.length; i++) {
+    const a = c.segs[i - 1], b = c.segs[i];
+    const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1;
+    b.x = a.x + dx / dd * gap; b.y = a.y + dy / dd * gap;
+    b.a = Math.atan2(-dy, -dx);
+  }
+  // legs
+  for (const l of c.legs) {
+    home(l);
+    const s = c.segs[l.seg], len = l.len * S;
+    if (l.st < 0) {
+      const off = dist(l.fx, l.fy, l.hx, l.hy), reach = dist(l.fx, l.fy, s.x, s.y);
+      if (reach > len * 1.04 || (off > len * 0.42 && canStep(l))) startStep(l);
+    } else {
+      l.st += dt / (0.17 / Math.sqrt(speedMul));
+      const t = Math.min(1, l.st), e = t * t * (3 - 2 * t);
+      l.fx = lerp(l.sx, l.tx, e); l.fy = lerp(l.sy, l.ty, e);
+      if (t >= 1) land(l);
+    }
+    solveLeg(l);
+  }
+}
+
+function draw() {
+  const c = C, sp = c.spec;
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  if (showRig) {
+    ctx.lineWidth = 1; ctx.font = `11px "IBM Plex Mono", monospace`;
+    for (const l of c.legs) {
+      ctx.strokeStyle = 'rgba(221,228,242,0.28)';
+      ctx.beginPath(); ctx.arc(l.hx, l.hy, l.len * S * 0.42, 0, TAU); ctx.stroke();
+      ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(l.hx, l.hy); ctx.lineTo(l.fx, l.fy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(221,228,242,0.7)'; ctx.fillRect(l.hx - 1.5, l.hy - 1.5, 3, 3);
+    }
+    const t = c.target;
+    ctx.strokeStyle = 'rgba(221,228,242,0.7)';
+    ctx.beginPath(); ctx.moveTo(t.x - 9, t.y); ctx.lineTo(t.x + 9, t.y); ctx.moveTo(t.x, t.y - 9); ctx.lineTo(t.x, t.y + 9); ctx.stroke();
+    ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.moveTo(c.segs[0].x, c.segs[0].y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // legs: a soft wide stroke under a thin one gives the glow
+  for (const pass of [0, 1]) {
+    ctx.strokeStyle = sp.legC; ctx.globalAlpha = pass ? 0.95 : 0.16; ctx.lineWidth = pass ? 1.25 : 5;
+    ctx.beginPath();
+    for (const l of c.legs) { const p = l.pts; ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.lineTo(p[6], p[7]); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = sp.legC;
+  for (const l of c.legs) {
+    const p = l.pts, lift = l.st >= 0 ? Math.sin(Math.PI * Math.min(1, l.st)) : 0;
+    ctx.font = `${Math.round(10 * S + 1)}px "IBM Plex Mono", monospace`;
+    ctx.fillText(sp.knee, p[2], p[3]); ctx.fillText(sp.knee, p[4], p[5]);
+    ctx.font = `500 ${Math.round((13 + 9 * lift) * S + 1)}px "IBM Plex Mono", monospace`;
+    ctx.globalAlpha = l.st >= 0 ? 0.6 : 1;
+    ctx.fillText(sp.footG, p[6], p[7]);
+    ctx.globalAlpha = 1;
+  }
+
+  // spine and body letters
+  ctx.strokeStyle = sp.bodyC; ctx.globalAlpha = 0.3; ctx.lineWidth = 1;
+  ctx.beginPath(); c.segs.forEach((s, i) => i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y)); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.fillStyle = sp.bodyC; ctx.shadowColor = sp.bodyC; ctx.shadowBlur = 10;
+  const n = c.segs.length;
+  for (let i = n - 1; i >= 0; i--) {
+    const s = c.segs[i], size = i === 0 ? 24 : lerp(18, 10, i / (n - 1));
+    ctx.font = `500 ${Math.round(size * S + 2)}px "IBM Plex Mono", monospace`;
+    ctx.fillText(i === 0 ? sp.head : sp.name[(i - 1) % sp.name.length], s.x, s.y);
+  }
+  ctx.shadowBlur = 0;
+}
+
+/* ---------- sound: one plucked note per footstep ---------- */
+let ac = null, master = null;
+const SCALE = [0, 3, 5, 7, 10];
+function soundOn() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ac = new AC(); master = ac.createGain(); master.gain.value = 0.6;
+    const delay = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+    delay.delayTime.value = 0.27; fb.gain.value = 0.32; wet.gain.value = 0.35;
+    master.connect(ac.destination); master.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ac.destination);
+  }
+  ac.resume(); return true;
+}
+let soundWanted = false;
+function pluck(freq, pan, vel, dur) {
+  if (!ac || !soundWanted || ac.state !== 'running') return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan * 2 - 1)); g.connect(p); p.connect(master); } else g.connect(master);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function note(len, pan, front, vel) {
+  if (!C) return;
+  if (len < 0) { pluck(C.spec.root / 2, pan, vel, 0.12); return; }       // bare page: a soft low tap
+  const semis = SCALE[len % 5] + 12 * Math.floor(len / 5) + (front < 0.34 ? 12 : 0);
+  pluck(C.spec.root * 2 * Math.pow(2, semis / 12), pan, vel, 0.55);
+}
+function chord() { for (const [i, s] of [0, 7, 15].entries()) setTimeout(() => pluck(C.spec.root * 2 * Math.pow(2, s / 12), 0.5, 0.14, 1.4), i * 70); }
+
+/* ---------- controls ---------- */
+$('seed').addEventListener('change', e => { const v = Math.max(1, Math.min(999999, Math.floor(+e.target.value || 1))); e.target.value = v; build(v); });
+$('reroll').addEventListener('click', () => { const v = 1 + Math.floor(Math.random() * 99999); $('seed').value = v; build(v); });
+$('pairs').addEventListener('input', e => build(C.spec.seed, +e.target.value));
+$('speed').addEventListener('input', e => { speedMul = +e.target.value; $('speed-o').textContent = speedMul.toFixed(1); });
+$('rig').addEventListener('change', e => { showRig = e.target.checked; if (paused) draw(); });
+$('sound').addEventListener('click', e => {
+  soundWanted = !soundWanted && soundOn();
+  e.currentTarget.setAttribute('aria-pressed', soundWanted); e.currentTarget.textContent = soundWanted ? 'Turn sound off' : 'Turn sound on';
+});
+function setPaused(p) { paused = p; $('pause').setAttribute('aria-pressed', p); $('pause').textContent = p ? 'Walk' : 'Pause'; }
+$('pause').addEventListener('click', () => setPaused(!paused));
+stage.addEventListener('click', e => {
+  const r = stage.getBoundingClientRect();
+  const x = e.clientX - r.left - stage.clientLeft, y = e.clientY - r.top - stage.clientTop;
+  const w = words.find(w => w.el === e.target) || null;
+  C.target = { x, y, word: w }; C.userTarget = true; C.dwell = 0;
+  if (paused) setPaused(false);
+});
+
+/* ---------- run ---------- */
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (!paused) { update(dt); draw(); }
+  requestAnimationFrame(frame);
+}
+function relayout() {
+  measure();
+  if (C && C.target && C.target.word) { const k = C.target.word; C.target.x = k.x + k.w / 2; C.target.y = k.y + k.h / 2; }
+  if (C && paused) draw();
+}
+measure();
+build(+$('seed').value);
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 240; i++) update(1 / 60); setPaused(true); draw(); }
+new ResizeObserver(relayout).observe(stage);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</html>

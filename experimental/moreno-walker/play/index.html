@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moreno Walker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* One dark look by choice: silver glyphs on black with a single accent. */
+:root { color-scheme: dark; --bg: #000; --ink: #7d838d; --ink-strong: #e9edf2; --rule: #1b1e24; --acc: rgb(236,198,122);
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; --display: "Space Grotesk", system-ui, sans-serif; }
+html, body { background: var(--bg); margin: 0; }
+body { color: var(--ink); font: 14px/1.5 var(--mono); padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.kicker { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+h1 { font: 700 clamp(26px, 5vw, 40px)/1.05 var(--display); color: var(--ink-strong); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.lede { margin: 0; max-width: 66ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border-block: 1px solid var(--rule); padding: 8px 0; font-variant-numeric: tabular-nums; }
+.bar b { color: var(--acc); font-weight: 500; }
+.bar .sp { flex: 1; }
+button { font: inherit; color: var(--ink-strong); background: #0b0c0f; border: 1px solid #2a2e36; border-radius: 3px; padding: 4px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: .08em; }
+button:hover { border-color: var(--acc); }
+.check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+input { accent-color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.stage { position: relative; border: 1px solid var(--rule); cursor: crosshair; overflow: hidden; background: #000; touch-action: manipulation; }
+canvas { display: block; width: 100%; }
+.code { border: 1px solid var(--rule); background: #030405; min-width: 0; }
+.code-head { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; font-size: 12px; border-bottom: 1px solid var(--rule); text-transform: uppercase; letter-spacing: .08em; }
+.code-head b { color: var(--acc); font-weight: 500; text-transform: none; letter-spacing: 0; }
+pre { margin: 0; height: 240px; overflow: auto; font: 12px/1.55 var(--mono); padding: 8px 0; color: #50565f; position: relative; }
+pre div { white-space: pre; padding: 0 12px; transition: color .4s, background .4s; }
+pre div i { display: inline-block; width: 4ch; margin-right: 1ch; color: #2c3037; font-style: normal; user-select: none; }
+pre div.on { color: #dfe5ee; background: rgba(255,255,255,.035); }
+footer p { margin: 0 0 4px; font-size: 12px; max-width: 72ch; }
+</style>
+<script>(function(d){d.classList.add('ua-skin');d.setAttribute('data-piece','crawler');if(/[?&]embed=1\b/.test(location.search))d.classList.add('ua-embed');})(document.documentElement);</script><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../../skin.css">
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Alien crawler study No. 01</p>
+  <h1>Moreno Walker</h1>
+  <p class="lede">A biomechanical walker arrives in the dark, scans the floor with its eyes, opens the port at its temple and lets its colony out. Two hundred single-character drones explore and map the floor, then it calls them home and walks on. Every cell of its body is the glyph whose ink best matches the shape under it.</p>
+  <div class="bar"><span>Chapter <b id="s-ch">-</b></span><span>Drones out <b id="s-out">0</b></span><span>Floor mapped <b id="s-map">0%</b></span><span class="sp"></span>
+    <label class="check"><input id="mask" type="checkbox"> Show the mask</label>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="A tall green-grey alien head with black almond eyes, carried on six chrome legs, walking across a dark floor while tiny glyph drones swarm its feet."></canvas></div>
+  <section class="code" aria-label="Source code of this page">
+    <div class="code-head"><span>Source, running now</span><b id="fn">-</b></div>
+    <pre id="code"></pre>
+  </section>
+  <footer>
+    <p>Click the stage to skip to the next chapter. One full cycle takes about a minute. "Show the mask" swaps the glyphs for the grey shapes they are matched against.</p>
+    <p>Directed by Ian Moreno. Drawn in code by Claude, an AI. Every character on this page was placed by code, not by hand.</p>
+  </footer>
+</div>
+<script id="src">
+(() => {
+'use strict';
+/* ================= No. 01: the walker ================= */
+const BODY = [166, 188, 170];          // green-grey
+const ACC = [236, 198, 122];           // brass, kept for the ports, seams and the colony
+const FN_TOUR = ['story', 'stepLegs', 'release', 'roam', 'recall', 'solveKnee', 'matchGlyph'];
+const CHAPTER = { rest: 'Night', enter: 'Arrival', settle: 'Arrival', scan: 'Scan', release: 'Release', explore: 'Explore', recall: 'Recall', leave: 'Departure' };
+let wk = null, st = null, drones = [], ripples = [], stars = [], heat = null, heatEver = null, floorCells = 1, stepsN = 0;
+
+const GROUND = () => MH * 0.84;
+
+function init() {
+  stars = Array.from({ length: Math.round(MW * MH / 900) }, () => ({ x: R() * MW, y: R() * GROUND() * 0.95, b: 40 + R() * 120, p: R() * TAU }));
+  heat = new Float32Array(COLS * ROWS); heatEver = new Uint8Array(COLS * ROWS);
+  floorCells = COLS * (ROWS - Math.floor(GROUND() / 3));
+  drones = Array.from({ length: 220 }, () => ({ st: 'in', x: 0, y: 0, vx: 0, vy: 0, wx: 0, wy: 0, ride: -1, u: 0, v: 0, ph: R() * TAU }));
+  ripples = [];
+  st = { ph: 'enter', t: 0, beam: 0, beamX: 0, eye: 0, seam: 0, port: 0, flash: 0, made: 0, lookX: 0 };
+  resetWalker();
+}
+
+function resetWalker() {
+  wk = { x: -70 * U, y: GROUND() - 40 * U, dir: 1, speed: 0, target: MW * 0.5, crouch: 0, blink: 1, blinkT: 2.5, look: 1, legs: [] };
+  [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25].forEach((o, i) => {
+    const fx = wk.x + o * 52 * U;
+    wk.legs.push({ o, far: [0, 1, 1, 0, 0, 1][i], grp: i % 2, fx, sx: fx, tx: fx, st: -1, lift: 0, pts: [0, 0, 0, 0, 0, 0] });
+  });
+  heat.fill(0); heatEver.fill(0);
+}
+
+/* The piece is a short story told in chapters. Each one sets the walker's goal and
+   how brightly the eyes, seams and port burn. Quiet, build, event, quiet. */
+function story(dt) {
+  const s = st, go = p => { s.ph = p; s.t = 0; hot(p === 'release' ? 'release' : p === 'recall' ? 'recall' : 'story'); };
+  s.t += dt;
+  const k = 1 - Math.exp(-dt * 3);
+  if (s.ph === 'rest') { if (s.t > 2.5) { resetWalker(); go('enter'); } }
+  else if (s.ph === 'enter') { wk.target = MW * 0.5; if (Math.abs(wk.x - wk.target) < 3 * U && wk.speed < 2 * U) go('settle'); }
+  else if (s.ph === 'settle') { wk.crouch = lerp(wk.crouch, 1, k); if (s.t > 2) go('scan'); }
+  else if (s.ph === 'scan') {
+    s.beam = lerp(s.beam, 1, k); s.seam = smooth(clamp(s.t / 4.5, 0, 1)); s.eye = lerp(s.eye, 0.45, k);
+    s.beamX = MW * 0.5 - Math.cos(s.t * 1.2) * MW * 0.4;
+    if (s.t > 5.2) go('release');
+  }
+  else if (s.ph === 'release') {
+    s.beam = lerp(s.beam, 0, k * 2); s.port = 1; s.eye = lerp(s.eye, 1, k * 2);
+    if (s.t < 0.1) s.flash = 1;
+    release(dt);
+    if (s.t > 3) go('explore');
+  }
+  else if (s.ph === 'explore') {
+    s.port = lerp(s.port, 0.3, k); s.seam = lerp(s.seam, 0.25, k * 0.3); s.eye = lerp(s.eye, 0.15, k);
+    if (s.t > 16) go('recall');
+  }
+  else if (s.ph === 'recall') {
+    s.port = 1; s.seam = lerp(s.seam, 1, k); s.eye = 0.6 + 0.4 * Math.sin(s.t * 8);
+    if (s.t > 1 && drones.every(d => d.st === 'in')) go('leave');
+  }
+  else if (s.ph === 'leave') {
+    s.port = lerp(s.port, 0, k); s.seam = lerp(s.seam, 0, k); s.eye = lerp(s.eye, 0, k);
+    wk.crouch = lerp(wk.crouch, 0, k); wk.target = MW + 140 * U;
+    if (wk.x > MW + 110 * U) go('rest');
+  }
+  s.flash = Math.max(0, s.flash - dt * 1.6);
+  $('s-ch').textContent = CHAPTER[s.ph];
+}
+
+function update(dt) {
+  story(dt);
+  const w = wk, d = w.target - w.x;
+  if (Math.abs(d) > 3 * U) w.dir = Math.sign(d);
+  const goal = Math.abs(d) < 3 * U ? 0 : Math.min((st.ph === 'leave' ? 34 : 24) * U, Math.abs(d) * 0.6 + 4 * U);
+  w.speed = lerp(w.speed, goal, 1 - Math.exp(-dt * 2.5));
+  w.x += w.dir * w.speed * dt;
+  // where the head looks: the way it walks, the beam, or the middle of the colony
+  const out = drones.filter(d => d.st !== 'in');
+  const lookAt = st.ph === 'scan' ? st.beamX : out.length ? out.reduce((a, d) => a + d.x, 0) / out.length : w.x + w.dir * 50 * U;
+  st.lookX = lerp(st.lookX, clamp((lookAt - w.x) / (MW * 0.35), -1, 1), dt * 3);
+  w.look = st.lookX;
+  w.blinkT -= dt; if (w.blinkT < -0.2) w.blinkT = 2 + R() * 4;
+  w.blink = w.blinkT < 0 ? Math.abs(1 + w.blinkT * 10) : 1;
+  stepLegs(dt);
+  const lift = w.legs.reduce((a, l) => a + l.lift, 0);
+  w.y = lerp(w.y, GROUND() - (40 - 10 * w.crouch) * U - lift * 0.12 + Math.sin(time * 1.7) * 0.8 * U, dt * 6);
+  for (const l of w.legs) {
+    const hx = w.x + l.o * 14 * U, hy = w.y + 2 * U, fy = GROUND() - (l.far ? 4 * U : 0) - l.lift;
+    const [kx, ky] = solveKnee(hx, hy, l.fx, fy, 60 * U, 70 * U);
+    l.pts = [hx, hy, kx, ky, l.fx, fy];
+  }
+  for (const d of drones) if (d.st === 'fly') fly(d, dt); else if (d.st === 'roam') roam(d, dt); else if (d.st === 'back') recall(d, dt);
+  if (st.ph === 'recall') for (const d of drones) if (d.st === 'roam') { d.st = 'back'; d.ride = -1; }
+  // the beam and the colony leave light on the floor
+  for (let i = 0; i < heat.length; i++) if (heat[i] > 0) heat[i] = Math.max(0, heat[i] - dt * 0.07);
+  for (const r of ripples) { r.r += dt * 40 * U; r.life -= dt * 0.9; }
+  ripples = ripples.filter(r => r.life > 0);
+  $('s-out').textContent = out.length;
+  $('s-map').textContent = Math.round(100 * heatEver.reduce((a, v) => a + v, 0) / floorCells) + '%';
+}
+
+function mark(x, y, v) {
+  const c = (x / 2) | 0, r = (y / 3) | 0;
+  if (c < 0 || c >= COLS || r < 0 || r >= ROWS || y < GROUND()) return;
+  const i = r * COLS + c; heat[i] = Math.min(1, heat[i] + v); heatEver[i] = 1;
+}
+
+/* Where the temple port is in the world, following the head's turn and tilt. */
+function portAt() {
+  const h = headPose(), c = Math.cos(h.rot), s = Math.sin(h.rot);
+  return [h.x + (-31 * c + 9 * s) * h.s, h.y + (-31 * s - 9 * c) * h.s];
+}
+function headPose() {
+  const w = wk;
+  return { x: w.x + Math.sin(time * 1.3) * 2 * U + w.look * 5 * U, y: w.y - 62 * U, s: 0.85 * U, rot: Math.sin(time * 0.9) * 0.04 + w.look * 0.07 };
+}
+
+/* The port opens and the colony pours out, arcing down to the floor. */
+function release(dt) {
+  st.made += dt * 95;
+  const [px, py] = portAt();
+  while (st.made >= 1) {
+    st.made--;
+    const d = drones.find(d => d.st === 'in'); if (!d) break;
+    const a = Math.PI + (R() - 0.5) * 1.9;
+    d.st = 'fly'; d.x = px; d.y = py; d.vx = Math.cos(a) * (40 + R() * 90) * U + (R() < 0.5 ? 70 * U : 0); d.vy = -(30 + R() * 60) * U;
+    d.wy = GROUND() + 2 * U + R() * (MH - GROUND() - 4 * U);
+  }
+}
+function fly(d, dt) {
+  d.vy += 130 * U * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+  if (d.vy > 0 && d.y >= d.wy) { d.y = d.wy; d.st = 'roam'; d.vx *= 0.3; d.vy = 0; pickWay(d); ripples.push({ x: d.x, y: d.y, r: 0.5 * U, life: 0.35 }); }
+}
+function pickWay(d) { d.wx = clamp(d.x + (R() - 0.5) * 120 * U, 2, MW - 2); d.wy = GROUND() + 2 * U + R() * (MH - GROUND() - 4 * U); }
+
+/* On the floor each drone walks from waypoint to waypoint, lighting what it touches.
+   Now and then one climbs a planted leg to the body and comes back down. */
+function roam(d, dt) {
+  if (d.ride >= 0) {
+    d.u += d.v * dt;
+    if (d.u > 1) { d.u = 1; d.v = -Math.abs(d.v); }
+    if (d.u < 0) { d.ride = -1; return; }
+    const p = wk.legs[d.ride].pts, t = d.u < 0.5 ? d.u * 2 : d.u * 2 - 1;
+    const [ax, ay, bx, by] = d.u < 0.5 ? [p[4], p[5], p[2], p[3]] : [p[2], p[3], p[0], p[1]];
+    d.x = lerp(ax, bx, t); d.y = lerp(ay, by, t);
+    return;
+  }
+  const dx = d.wx - d.x, dy = d.wy - d.y, dist = Math.hypot(dx, dy) || 1;
+  d.vx += (dx / dist * 30 * U - d.vx) * dt * 3 + Math.sin(time * 5 + d.ph) * 40 * U * dt;
+  d.vy += (dy / dist * 12 * U - d.vy) * dt * 3;
+  d.x += d.vx * dt; d.y = clamp(d.y + d.vy * dt, GROUND(), MH - 1);
+  mark(d.x, d.y, dt * 2);
+  if (dist < 3 * U) pickWay(d);
+  const l = wk.legs[(d.ph * 6 / TAU) | 0];
+  if (l.st < 0 && Math.abs(d.x - l.fx) < 3 * U && R() < dt * 0.6) { d.ride = wk.legs.indexOf(l); d.u = 0; d.v = 0.3 + R() * 0.3; }
+}
+
+/* Recall: every drone spirals back up into the port. */
+function recall(d, dt) {
+  const [px, py] = portAt(), dx = px - d.x, dy = py - d.y, dist = Math.hypot(dx, dy) || 1;
+  const sp = (70 + 40 * Math.sin(d.ph)) * U, sw = 0.7 * Math.min(1, dist / (40 * U));
+  d.x += (dx / dist - dy / dist * sw) * sp * dt; d.y += (dy / dist + dx / dist * sw) * sp * dt;
+  if (dist < 3 * U) d.st = 'in';
+}
+
+/* A leg steps when its foot falls too far behind its home spot, and only while
+   the other tripod is planted. Three legs move, three hold. */
+function stepLegs(dt) {
+  const w = wk;
+  for (const l of w.legs) {
+    const home = w.x + l.o * (52 + 8 * w.crouch) * U + w.dir * Math.min(1, w.speed / (18 * U)) * 14 * U;
+    if (l.st < 0) {
+      if (Math.abs(l.fx - home) > 15 * U && !w.legs.some(o => o.st >= 0 && o.grp !== l.grp)) {
+        l.sx = l.fx; l.tx = home + Math.sign(home - l.fx) * 7 * U; l.st = 0;
+      }
+    } else {
+      l.st += dt / 0.26;
+      const t = Math.min(1, l.st);
+      l.fx = lerp(l.sx, l.tx, smooth(t)); l.lift = Math.sin(Math.PI * t) * 13 * U;
+      if (t >= 1) { l.st = -1; l.lift = 0; land(l); }
+    }
+  }
+}
+
+function land(l) {
+  stepsN++; hot('stepLegs');
+  const fy = GROUND() - (l.far ? 4 * U : 0);
+  ripples.push({ x: l.fx, y: fy, r: 2 * U, life: 1 });
+  for (const d of drones) if (d.st === 'roam' && d.ride < 0) {
+    const dx = d.x - l.fx, dy = d.y - fy, dd = Math.hypot(dx, dy) || 1;
+    if (dd < 26 * U) { d.vx += dx / dd * 90 * U; d.vy += dy / dd * 30 * U; }
+  }
+}
+
+/* Two bones, hip to foot. The law of cosines gives the knee angle;
+   of the two possible knees, keep the higher one, like a spider. */
+function solveKnee(hx, hy, fx, fy, a, b) {
+  const dx = fx - hx, dy = fy - hy, d = Math.min(Math.hypot(dx, dy), a + b - 0.01);
+  const ang = Math.atan2(dy, dx), k = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+  const t = Math.sin(ang - k) < Math.sin(ang + k) ? ang - k : ang + k;
+  return [hx + Math.cos(t) * a, hy + Math.sin(t) * a];
+}
+
+function scene(M) {
+  const w = wk, g = GROUND(), sil = v => `rgb(${v | 0},0,0)`;
+  for (const s of stars) { M.fillStyle = sil(s.b * (0.6 + 0.4 * Math.sin(time * 1.3 + s.p))); M.fillRect(s.x, s.y, 1, 1); }
+  // floor: a perspective grid, then whatever the colony has lit
+  M.strokeStyle = sil(34); M.lineWidth = 1;
+  for (let k = 0; k <= 5; k++) { const y = g + (MH - g) * Math.pow(k / 5, 1.5); M.beginPath(); M.moveTo(0, y); M.lineTo(MW, y); M.stroke(); }
+  for (let k = -8; k <= 8; k++) { M.beginPath(); M.moveTo(MW / 2 + k * 14 * U, g); M.lineTo(MW / 2 + k * 60 * U, MH); M.stroke(); }
+  M.fillStyle = sil(120); M.fillRect(0, g, MW, 1);
+  for (let r = (g / 3) | 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const h = heat[r * COLS + c]; if (h < 0.04) continue;
+    M.fillStyle = `rgb(0,${(40 + 170 * h) | 0},0)`; M.fillRect(c * 2 + (r & 1), r * 3 + 2, 1, 1);
+  }
+  for (const r of ripples) {
+    M.strokeStyle = `rgb(0,${(230 * r.life) | 0},0)`; M.lineWidth = 1.1 * U;
+    M.beginPath(); M.ellipse(r.x, r.y, r.r, r.r * 0.22, 0, 0, TAU); M.stroke();
+  }
+  M.lineCap = 'round'; M.lineJoin = 'round';
+  for (const l of w.legs) if (l.far) drawLeg(M, l, 0.55);
+  const h = headPose();
+  // neck: cables from the body to the chin, a pulse of light climbing each
+  for (let k = -2; k <= 2; k++) {
+    const x0 = w.x + k * 3.5 * U, y0 = w.y - 6 * U, x1 = h.x + k * 1.5 * U, y1 = h.y + 36 * h.s;
+    M.strokeStyle = sil(k % 2 ? 120 : 215); M.lineWidth = (k ? 1.6 : 2.4) * U;
+    M.beginPath(); M.moveTo(x0, y0); M.bezierCurveTo(x0 + k * 2 * U, y0 - 8 * U, x1 + k * 2.5 * U, y1 + 6 * U, x1, y1); M.stroke();
+    const t = (time * (0.6 + st.seam) + k * 0.23 + 1) % 1;
+    M.fillStyle = `rgb(0,${(255 * Math.sin(Math.PI * t)) | 0},0)`; M.beginPath(); M.arc(lerp(x0, x1, t), lerp(y0, y1, t), 1.3 * U, 0, TAU); M.fill();
+  }
+  const bg = M.createRadialGradient(w.x - 8 * U, w.y - 7 * U, 2, w.x, w.y, 28 * U);
+  bg.addColorStop(0, sil(250)); bg.addColorStop(0.6, sil(150)); bg.addColorStop(1, sil(60));
+  M.fillStyle = bg; M.beginPath(); M.ellipse(w.x, w.y, 24 * U, 12 * U, 0, 0, TAU); M.fill();
+  M.strokeStyle = sil(40); M.lineWidth = 1 * U;
+  for (const k of [-14, -6, 6, 14]) { M.beginPath(); M.ellipse(w.x + k * U, w.y, 2 * U, 11 * U, 0, -1.2, 1.2); M.stroke(); }
+  M.fillStyle = `rgb(0,${(150 + 100 * Math.sin(time * 3)) | 0},0)`; M.beginPath(); M.arc(w.x, w.y + 1 * U, 2.6 * U, 0, TAU); M.fill();
+  drawBeam(M, h);
+  drawHead(M, h.x, h.y, h.s, h.rot, w.blink, w.look, Math.max(st.port, 0.5 + 0.5 * Math.sin(time * 2.2) * 0.4), st.eye, st.seam);
+  if (st.port > 0.5) { const [px, py] = portAt(); M.globalCompositeOperation = 'lighter'; const pg = M.createRadialGradient(px, py, 0, px, py, (8 + 10 * st.flash) * U); pg.addColorStop(0, `rgb(0,${(200 * st.port) | 0},0)`); pg.addColorStop(1, 'rgb(0,0,0)'); M.fillStyle = pg; M.fillRect(px - 20 * U, py - 20 * U, 40 * U, 40 * U); M.globalCompositeOperation = 'source-over'; }
+  for (const l of w.legs) if (!l.far) drawLeg(M, l, 1);
+}
+
+/* The scan: two thin cones, one from each eye, meeting in a bright bar on the floor. */
+function drawBeam(M, h) {
+  if (st.beam < 0.02) return;
+  const fy = MH - 2, b = st.beam;
+  M.globalCompositeOperation = 'lighter';
+  for (const sd of [-1, 1]) {
+    const c = Math.cos(h.rot), s = Math.sin(h.rot), ex = h.x + (sd * 15.5 * c - 1.5 * s) * h.s, ey = h.y + (sd * 15.5 * s + 1.5 * c) * h.s;
+    const g = M.createLinearGradient(0, ey, 0, fy);
+    g.addColorStop(0, `rgb(0,${(170 * b) | 0},0)`); g.addColorStop(0.5, `rgb(0,${(70 * b) | 0},0)`); g.addColorStop(1, `rgb(0,${(90 * b) | 0},0)`);
+    M.fillStyle = g;
+    M.beginPath(); M.moveTo(ex - 1.5 * U, ey); M.lineTo(ex + 1.5 * U, ey); M.lineTo(st.beamX + sd * 3 * U + 9 * U, fy); M.lineTo(st.beamX + sd * 3 * U - 9 * U, fy); M.closePath(); M.fill();
+  }
+  M.fillStyle = `rgb(0,${(230 * b) | 0},0)`;
+  M.fillRect(st.beamX - 14 * U, GROUND() + 1, 28 * U, 1);
+  M.fillRect(st.beamX - 0.5, GROUND(), 1, MH - GROUND());
+  M.globalCompositeOperation = 'source-over';
+}
+
+function drawLeg(M, l, k) {
+  const p = l.pts, sil = v => `rgb(${(v * k) | 0},0,0)`;
+  M.strokeStyle = sil(215); M.lineWidth = 4.2 * U;
+  M.beginPath(); M.moveTo(p[0], p[1]); M.lineTo(p[2], p[3]); M.stroke();
+  M.lineWidth = 2.8 * U; M.beginPath(); M.moveTo(p[2], p[3]); M.lineTo(p[4], p[5]); M.stroke();
+  M.strokeStyle = sil(45); M.lineWidth = 0.9 * U;
+  M.beginPath(); M.moveTo(p[0], p[1]); M.lineTo(p[2], p[3]); M.lineTo(p[4], p[5]); M.stroke();
+  M.fillStyle = sil(120); M.beginPath(); M.arc(p[2], p[3], 3.4 * U, 0, TAU); M.fill();
+  M.strokeStyle = sil(245); M.lineWidth = 0.8 * U; M.stroke();
+  M.fillStyle = `rgb(0,${((120 + 120 * st.seam) * k) | 0},0)`; M.beginPath(); M.arc(p[2], p[3], 1.3 * U, 0, TAU); M.fill();
+  M.fillStyle = sil(235); M.beginPath(); M.moveTo(p[4] - 1.6 * U, p[5] - 3 * U); M.lineTo(p[4] + 1.6 * U, p[5] - 3 * U); M.lineTo(p[4], p[5] + 1 * U); M.fill();
+}
+
+/* The colony is drawn straight as glyphs: each drone is a single character. */
+function overlay() {
+  for (const d of drones) {
+    if (d.st === 'in') continue;
+    const ch = d.st === 'fly' ? '*' : d.st === 'back' ? 'o' : d.ride >= 0 ? '*' : (Math.sin(time * 14 + d.ph) > 0 ? 'x' : '+');
+    put(ch, d.x / 2 - 0.5, d.y / 3 - 0.5, 1, d.st !== 'roam' || d.ride >= 0 || d.ph < 1.2);
+  }
+  if (st.flash > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = st.flash * 0.25; ctx.fillStyle = `rgb(${ACC})`; ctx.fillRect(0, 0, cv.width, cv.height); }
+  ctx.globalAlpha = 1;
+}
+
+/* Clicking skips to the next chapter. */
+function onTap() {
+  const next = { rest: 'enter', enter: 'settle', settle: 'scan', scan: 'release', release: 'explore', explore: 'recall', recall: null, leave: null }[st.ph];
+  if (!next) return;
+  if (st.ph === 'rest') resetWalker();
+  if (st.ph === 'enter') { wk.x = MW * 0.5; wk.legs.forEach(l => { l.fx = wk.x + l.o * 52 * U; l.st = -1; l.lift = 0; }); }
+  if (st.ph === 'release') release(1);
+  st.ph = next; st.t = 0; hot('story');
+}
+
+/* The head: tall bald cranium, narrow chin, black almond eyes, a seam and a port at the temple.
+   Drawn in a 100-unit box, then scaled. Red channel is silver, green is the accent. */
+function drawHead(M, cx, cy, s, rot, blink, look, glow, eyeGlow = 0, seamGlow = 0) {
+  M.save(); M.translate(cx, cy); M.rotate(rot); M.scale(s, s);
+  const sil = v => `rgb(${v | 0},0,0)`;
+  M.beginPath();
+  M.moveTo(0, -52);
+  M.bezierCurveTo(31, -52, 39, -26, 36, -6);
+  M.bezierCurveTo(33, 14, 20, 32, 8, 41);
+  M.quadraticCurveTo(0, 45, -8, 41);
+  M.bezierCurveTo(-20, 32, -33, 14, -36, -6);
+  M.bezierCurveTo(-39, -26, -31, -52, 0, -52);
+  const g = M.createRadialGradient(-11, -30, 4, -4, -8, 70);
+  g.addColorStop(0, sil(250)); g.addColorStop(0.22, sil(170)); g.addColorStop(0.6, sil(105)); g.addColorStop(1, sil(45));
+  M.fillStyle = g; M.fill();
+  // seams: the plate line over the crown and down the cheek
+  M.lineCap = 'round'; M.strokeStyle = sil(40); M.lineWidth = 1.6;
+  M.beginPath(); M.moveTo(-6, -50); M.bezierCurveTo(-30, -44, -38, -22, -30, -2); M.bezierCurveTo(-26, 10, -22, 20, -14, 32); M.stroke();
+  M.beginPath(); M.moveTo(24, -36); M.bezierCurveTo(32, -22, 30, -6, 26, 6); M.stroke();
+  M.strokeStyle = seamGlow > 0.05 ? `rgb(0,${(255 * seamGlow) | 0},0)` : sil(230); M.lineWidth = 0.8 + seamGlow;
+  M.beginPath(); M.moveTo(-4, -48.5); M.bezierCurveTo(-27, -43, -35, -22, -28, -3); M.bezierCurveTo(-25, 10, -21, 20, -13, 31); M.stroke();
+  if (seamGlow > 0.05) { M.beginPath(); M.moveTo(25, -35); M.bezierCurveTo(31, -22, 29, -6, 25, 5); M.stroke(); }
+  // temple port
+  M.fillStyle = sil(28); M.beginPath(); M.arc(-31, -9, 6.5, 0, TAU); M.fill();
+  M.strokeStyle = sil(235); M.lineWidth = 1.6; M.beginPath(); M.arc(-31, -9, 6.5, 0, TAU); M.stroke();
+  M.fillStyle = `rgb(0,${(90 + 165 * glow) | 0},0)`; M.beginPath(); M.arc(-31, -9, 2.6, 0, TAU); M.fill();
+  // eyes: dark sockets, black almonds tilted up at the outer corners, one point of light
+  for (const sd of [-1, 1]) {
+    M.fillStyle = sil(78); M.beginPath(); M.ellipse(sd * 15.5, 1, 17, 10.5, -sd * 0.42, 0, TAU); M.fill();
+    M.fillStyle = '#000'; M.beginPath(); M.ellipse(sd * 15.5, 1.5, 15, Math.max(0.6, 8.6 * blink), -sd * 0.42, 0, TAU); M.fill();
+    if (eyeGlow > 0.02) { M.fillStyle = `rgb(0,${(240 * eyeGlow) | 0},0)`; M.beginPath(); M.ellipse(sd * 15.5, 1.5, 9 * eyeGlow + 2, Math.max(0.4, 4 * blink * eyeGlow), -sd * 0.42, 0, TAU); M.fill(); }
+    if (blink > 0.5) { M.fillStyle = sil(255); M.beginPath(); M.arc(sd * 15 + look * 4 - 3, -1, 1.5, 0, TAU); M.fill(); }
+  }
+  // nose ridge, nostrils, mouth
+  M.strokeStyle = sil(150); M.lineWidth = 1; M.beginPath(); M.moveTo(0, 6); M.lineTo(0, 20); M.stroke();
+  M.fillStyle = sil(60); M.beginPath(); M.arc(-2.4, 22, 1, 0, TAU); M.arc(2.4, 22, 1, 0, TAU); M.fill();
+  M.strokeStyle = sil(70); M.lineWidth = 1.2; M.beginPath(); M.moveTo(-6, 31); M.quadraticCurveTo(0, 32.5, 6, 31); M.stroke();
+  M.restore();
+}
+
+/* ================= the glyph field: shared by every scene ================= */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const smooth = t => t * t * (3 - 2 * t);
+function rng(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const R = rng(1977);
+
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+const mk = document.createElement('canvas'), M = mk.getContext('2d', { willReadFrequently: true });
+const bl = document.createElement('canvas'), B = bl.getContext('2d');
+let W = 0, H = 0, DPR = 1, CW = 6, CH = 9, COLS = 0, ROWS = 0, MW = 0, MH = 0, U = 1;
+let IMG = null, SKIP = null, paused = false, showMask = false, time = 0;
+
+/* The scene is painted as grey shapes into a small mask: two samples across and three down
+   for every character cell. Red is silver, green is the accent colour. */
+const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
+const MATCH = " .'`,-:;_~\"^!|/\\()<>+=*icoxvsrtlzunea7jJLTYV%IOX#08&@MWBN";   // the glyphs the matcher may use
+const CI = {}; [...CHARS].forEach((c, i) => CI[c] = i);
+const MI = [...MATCH].map(c => CI[c]);
+let atlas = null, DESC = [], cache = new Int16Array(15625);
+
+/* Measure every glyph: how much ink falls in each of its six regions. */
+function buildAtlas() {
+  const s = 4, w = CW * s, h = CH * s;
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const g = t.getContext('2d', { willReadFrequently: true });
+  g.font = `500 ${CH * s * 1.02}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  DESC = []; let max = 0;
+  for (const ch of CHARS) {
+    g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillText(ch, w / 2, h / 2 + s);
+    const d = g.getImageData(0, 0, w, h).data, v = [0, 0, 0, 0, 0, 0];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[Math.min(2, (y * 3 / h) | 0) * 2 + ((x * 2 / w) | 0)] += d[(y * w + x) * 4 + 3];
+    for (let k = 0; k < 6; k++) { v[k] /= 255 * (w / 2) * (h / 3); max = Math.max(max, v[k]); }
+    DESC.push(v);
+  }
+  for (const v of DESC) for (let k = 0; k < 6; k++) v[k] /= max;
+  cache.fill(-1);
+  const cw = Math.round(CW * DPR), chh = Math.round(CH * DPR);
+  atlas = document.createElement('canvas'); atlas.width = CHARS.length * cw; atlas.height = chh * 2;
+  const a = atlas.getContext('2d');
+  a.font = `500 ${CH * DPR * 1.02}px "IBM Plex Mono", monospace`; a.textAlign = 'center'; a.textBaseline = 'middle';
+  [SILVER, ACC].forEach((c, row) => {
+    a.fillStyle = `rgb(${c})`;
+    [...CHARS].forEach((ch, i) => a.fillText(ch, i * cw + cw / 2, row * chh + chh / 2 + DPR));
+  });
+}
+const SILVER = typeof BODY !== 'undefined' ? BODY : [228, 233, 240];   // a scene may set its own body colour
+
+/* Pick the glyph whose six regions look most like the six samples. Answers are cached. */
+function matchGlyph(v) {
+  let key = 0;
+  for (let k = 5; k >= 0; k--) key = key * 5 + Math.round(v[k] * 4);
+  if (cache[key] >= 0) return cache[key];
+  let best = 0, bd = 1e9;  // index 0 is the space
+  for (const i of MI) {
+    const d = DESC[i]; let e = 0;
+    for (let k = 0; k < 6; k++) { const q = Math.round(v[k] * 4) / 4 - d[k]; e += q * q; }
+    if (e < bd) { bd = e; best = i; }
+  }
+  return cache[key] = best;
+}
+
+function render() {
+  IMG = M.getImageData(0, 0, MW, MH).data;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (showMask) { ctx.imageSmoothingEnabled = false; ctx.drawImage(mk, 0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = true; return; }
+  const cw = Math.round(CW * DPR), ch = Math.round(CH * DPR), v = [0, 0, 0, 0, 0, 0];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (SKIP && SKIP[r * COLS + c]) continue;
+    let s = 0, a = 0, hi = 0;
+    for (let k = 0; k < 6; k++) {
+      const p = ((r * 3 + (k >> 1)) * MW + c * 2 + (k & 1)) * 4, sr = IMG[p], ag = IMG[p + 1], m = sr > ag ? sr : ag;
+      v[k] = m / 300; s += sr; a += ag; if (m > hi) hi = m;
+    }
+    if (hi < 30) continue;
+    const g = matchGlyph(v); if (!g) continue;
+    ctx.globalAlpha = Math.min(1, 0.3 + (s > a ? s : a) / 1530 * 1.15);
+    ctx.drawImage(atlas, g * cw, a > s * 0.8 ? ch : 0, cw, ch, Math.round(c * CW * DPR), Math.round(r * CH * DPR), cw, ch);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* Draw one glyph straight onto the screen at a cell position (for the small things). */
+function put(chr, cx, cy, alpha, acc) {
+  const g = CI[chr]; if (g === undefined) return;
+  const cw = Math.round(CW * DPR), ch = Math.round(CH * DPR);
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(atlas, g * cw, acc ? ch : 0, cw, ch, Math.round(cx * CW * DPR), Math.round(cy * CH * DPR), cw, ch);
+}
+/* Accent level of the mask under a cell, 0..1 */
+function accentAt(c, r) { if (!IMG) return 0; const p = ((r * 3 + 1) * MW + c * 2) * 4; return IMG[p + 1] / 255; }
+
+/* Bloom: blur a small copy of the frame and add it back on top. */
+function bloom() {
+  B.globalCompositeOperation = 'copy'; B.filter = 'blur(2px)';
+  B.drawImage(cv, 0, 0, bl.width, bl.height);
+  B.filter = 'none';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85;
+  ctx.drawImage(bl, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 0.5; ctx.drawImage(bl, -6 * DPR, -6 * DPR, cv.width + 12 * DPR, cv.height + 12 * DPR);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
+
+/* ================= the code panel: this page's own source ================= */
+const SRC = $('src').textContent.replace(/^\n+/, '').split('\n');
+const pre = $('code'), lineEls = [];
+SRC.forEach((t, i) => { const d = document.createElement('div'); const n = document.createElement('i'); n.textContent = String(i + 1).padStart(3); d.append(n, t || ' '); pre.appendChild(d); lineEls.push(d); });
+let hotWant = null, hotNow = null, hotAt = -1e9, hotLit = [];
+function hot(name) { hotWant = name; hotWant_t = performance.now(); }
+let hotWant_t = 0, tourI = 0;
+function codeTick(now) {
+  if (now - hotAt < 1600) return;
+  let name = hotWant && now - hotWant_t < 2000 ? hotWant : null;
+  if (!name || name === hotNow) { if (now - hotAt < 3600) return; name = FN_TOUR[tourI++ % FN_TOUR.length]; }
+  const s = SRC.findIndex(l => l.includes('function ' + name + '('));
+  if (s < 0) return;
+  let e = s; while (e < SRC.length - 1 && !/^}/.test(SRC[e])) e++;
+  hotLit.forEach(el => el.classList.remove('on'));
+  hotLit = lineEls.slice(s, e + 1); hotLit.forEach(el => el.classList.add('on'));
+  pre.scrollTo({ top: lineEls[s].offsetTop - 8, behavior: 'smooth' });
+  $('fn').textContent = name + '()'; hotNow = name; hotAt = now; hotWant = null;
+}
+
+/* ================= sizing, input, loop ================= */
+function resize() {
+  W = stage.clientWidth; H = Math.max(320, Math.round(W * 0.62));
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  CH = W < 640 ? 7 : 9; CW = W < 640 ? 5 : 6;
+  COLS = Math.floor(W / CW); ROWS = Math.floor(H / CH);
+  cv.style.height = H + 'px'; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  MW = COLS * 2; MH = ROWS * 3; mk.width = MW; mk.height = MH; U = Math.min(MH / 200, MW / 330);
+  bl.width = Math.ceil(cv.width / 4); bl.height = Math.ceil(cv.height / 4);
+  buildAtlas(); init();
+}
+stage.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect();
+  onTap((e.clientX - r.left) / CW * 2, (e.clientY - r.top) / CH * 3);
+  if (paused) setPaused(false);
+});
+function setPaused(p) { paused = p; $('pause').setAttribute('aria-pressed', p); $('pause').textContent = p ? 'Play' : 'Pause'; }
+$('pause').addEventListener('click', () => setPaused(!paused));
+$('mask').addEventListener('change', e => showMask = e.target.checked);
+
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (!paused) {
+    time += dt; update(dt);
+    M.setTransform(1, 0, 0, 1, 0, 0); M.globalCompositeOperation = 'source-over'; M.globalAlpha = 1;
+    M.fillStyle = '#000'; M.fillRect(0, 0, MW, MH);
+    scene(M);
+    render();
+    if (!showMask) { overlay(); bloom(); }
+    codeTick(now);
+  }
+  requestAnimationFrame(frame);
+}
+let lastW = 0;
+new ResizeObserver(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; resize(); } }).observe(stage);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildAtlas(); });
+resize();
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 300; i++) { time += 1 / 60; update(1 / 60); } }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mothership</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* One dark look by choice: silver glyphs on black with a single accent. */
+:root { color-scheme: dark; --bg: #000; --ink: #7d838d; --ink-strong: #e9edf2; --rule: #1b1e24; --acc: rgb(120,214,255);
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; --display: "Space Grotesk", system-ui, sans-serif; }
+html, body { background: var(--bg); margin: 0; }
+body { color: var(--ink); font: 14px/1.5 var(--mono); padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.kicker { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+h1 { font: 700 clamp(26px, 5vw, 40px)/1.05 var(--display); color: var(--ink-strong); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.lede { margin: 0; max-width: 66ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border-block: 1px solid var(--rule); padding: 8px 0; font-variant-numeric: tabular-nums; }
+.bar b { color: var(--acc); font-weight: 500; }
+.bar .sp { flex: 1; }
+button { font: inherit; color: var(--ink-strong); background: #0b0c0f; border: 1px solid #2a2e36; border-radius: 3px; padding: 4px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: .08em; }
+button:hover { border-color: var(--acc); }
+.check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+input { accent-color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.stage { position: relative; border: 1px solid var(--rule); cursor: crosshair; overflow: hidden; background: #000; touch-action: manipulation; }
+canvas { display: block; width: 100%; }
+.code { border: 1px solid var(--rule); background: #030405; min-width: 0; }
+.code-head { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; font-size: 12px; border-bottom: 1px solid var(--rule); text-transform: uppercase; letter-spacing: .08em; }
+.code-head b { color: var(--acc); font-weight: 500; text-transform: none; letter-spacing: 0; }
+pre { margin: 0; height: 240px; overflow: auto; font: 12px/1.55 var(--mono); padding: 8px 0; color: #50565f; position: relative; }
+pre div { white-space: pre; padding: 0 12px; transition: color .4s, background .4s; }
+pre div i { display: inline-block; width: 4ch; margin-right: 1ch; color: #2c3037; font-style: normal; user-select: none; }
+pre div.on { color: #dfe5ee; background: rgba(255,255,255,.035); }
+footer p { margin: 0 0 4px; font-size: 12px; max-width: 72ch; }
+</style>
+<script>(function(d){d.classList.add('ua-skin');d.setAttribute('data-piece','crawler');if(/[?&]embed=1\b/.test(location.search))d.classList.add('ua-embed');})(document.documentElement);</script><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../../skin.css">
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Alien crawler study No. 02</p>
+  <h1>Mothership</h1>
+  <p class="lede">A saucer releases its drones over a sleeping city. Each drone is one character; each window it visits lights up and stays mapped. The hull, the dome and the pilot inside are matched glyph by glyph.</p>
+  <div class="bar"><span>Drones out <b id="s-out">0</b></span><span>Windows mapped <b id="s-map">0</b></span><span>Pass <b id="s-pass">1</b></span><span class="sp"></span>
+    <label class="check"><input id="mask" type="checkbox"> Show the mask</label>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="A large silver flying saucer with a pilot in its dome, releasing hundreds of glowing drones that scan the windows of a city below."></canvas></div>
+  <section class="code" aria-label="Source code of this page">
+    <div class="code-head"><span>Source, running now</span><b id="fn">-</b></div>
+    <pre id="code"></pre>
+  </section>
+  <footer>
+    <p>Click part of the city to send the drones there. "Show the mask" swaps the glyphs for the grey shapes they are matched against.</p>
+    <p>Directed by Ian Moreno. Drawn in code by Claude, an AI. Every character on this page was placed by code, not by hand.</p>
+  </footer>
+</div>
+<script id="src">
+(() => {
+'use strict';
+/* ================= No. 02: the mothership ================= */
+const ACC = [120, 214, 255];
+const FN_TOUR = ['launch', 'fly', 'drawSaucer', 'drawCity', 'matchGlyph', 'bloom'];
+let ship = null, drones = [], towers = [], wins = [], stars = [], mapped = 0, pass = 1, launchT = 0, focus = null;
+
+function init() {
+  ship = { x: MW / 2, y: 46 * U, rot: 0, tilt: 0, bay: 0 };
+  stars = Array.from({ length: Math.round(MW * MH / 700) }, () => ({ x: R() * MW, y: R() * MH * 0.7, b: 30 + R() * 130, p: R() * TAU }));
+  towers = []; wins = []; mapped = 0;
+  const base = MH - 2 * U;
+  for (let x = -4 * U; x < MW;) {
+    const w = (10 + R() * 18) * U, h = (16 + Math.pow(R(), 1.6) * 62) * U, gap = (1 + R() * 3) * U;
+    const t = { x, w, h, y: base - h, spire: R() < 0.25 };
+    towers.push(t);
+    for (let wy = t.y + 4 * U; wy < base - 4 * U; wy += 5 * U)
+      for (let wx = x + 3 * U; wx < x + w - 3 * U; wx += 4.5 * U) wins.push({ x: wx, y: wy, seen: 0, lit: 0, busy: 0 });
+    x += w + gap;
+  }
+  drones = Array.from({ length: Math.min(300, Math.round(wins.length * 0.6)) }, () => ({ st: 'dock', x: 0, y: 0, vx: 0, vy: 0, t: 0, win: null, trail: [], ph: R() * TAU }));
+}
+
+function update(dt) {
+  ship.x = MW / 2 + Math.sin(time * 0.11) * MW * 0.17;
+  ship.y = 58 * U + Math.sin(time * 0.37) * 3 * U;
+  ship.tilt = Math.cos(time * 0.11) * 0.05;
+  ship.rot += dt * 0.45;
+  launchT -= dt;
+  if (launchT <= 0) { launch(); launchT = 0.035; }
+  for (const d of drones) if (d.st !== 'dock') fly(d, dt);
+  for (const w of wins) w.lit = Math.max(0, w.lit - dt * 0.05);
+  ship.bay = lerp(ship.bay, drones.some(d => d.st === 'home' && d.y < ship.y + 30 * U) ? 1 : 0.4, dt * 3);
+  if (focus) { focus.t -= dt; if (focus.t <= 0) focus = null; }
+  $('s-out').textContent = drones.filter(d => d.st !== 'dock').length;
+  $('s-map').textContent = mapped + ' / ' + wins.length;
+  $('s-pass').textContent = pass;
+}
+
+/* Open the bay, pick a window nobody is visiting, drop one drone toward it. */
+function launch() {
+  const d = drones.find(d => d.st === 'dock'); if (!d) return;
+  let pool = wins.filter(w => !w.busy && (focus ? Math.abs(w.x - focus.x) < 40 * U : !w.seen));
+  if (!pool.length) pool = wins.filter(w => !w.busy);
+  if (!pool.length) return;
+  const w = pool[(R() * pool.length) | 0];
+  w.busy = 1; d.win = w; d.st = 'out'; d.t = 0; d.trail = [];
+  d.x = ship.x + (R() - 0.5) * 10 * U; d.y = ship.y + 19 * U; d.vx = (R() - 0.5) * 50 * U; d.vy = 20 * U;
+  hot('launch');
+}
+
+/* Each drone steers toward a goal with a little drift of its own, hovers to scan, then goes home. */
+function fly(d, dt) {
+  const gx = d.st === 'home' ? ship.x : d.win.x + 1 * U, gy = d.st === 'home' ? ship.y + 16 * U : d.win.y - 2.5 * U;
+  const dx = gx - d.x, dy = gy - d.y, dist = Math.hypot(dx, dy) || 1;
+  if (d.st === 'scan') {
+    d.t -= dt; d.x = gx + Math.sin(time * 9 + d.ph) * 0.8 * U; d.y = gy;
+    d.win.lit = 1;
+    if (d.t <= 0) { d.st = 'home'; d.win.busy = 0; }
+    return;
+  }
+  const max = (d.st === 'home' ? 70 : 55) * U, want = Math.min(max, dist * 2.2);
+  d.vx += (dx / dist * want - d.vx) * dt * 2.4 + Math.sin(time * 2 + d.ph) * 25 * U * dt;
+  d.vy += (dy / dist * want - d.vy) * dt * 2.4 + Math.cos(time * 1.7 + d.ph) * 18 * U * dt;
+  d.x += d.vx * dt; d.y += d.vy * dt;
+  if (d.trail.push(d.x, d.y) > 8) d.trail.splice(0, 2);
+  if (dist < 2 * U) {
+    if (d.st === 'home') { d.st = 'dock'; return; }
+    d.st = 'scan'; d.t = 0.6 + R() * 1.1;
+    if (!d.win.seen) { d.win.seen = 1; mapped++; hot('fly'); }
+    if (mapped >= wins.length) { mapped = 0; pass++; wins.forEach(w => w.seen = 0); }
+  }
+}
+
+function scene(M) {
+  const sil = v => `rgb(${v | 0},0,0)`;
+  for (const s of stars) { M.fillStyle = sil(s.b * (0.6 + 0.4 * Math.sin(time + s.p))); M.fillRect(s.x, s.y, 1, 1); }
+  drawCity(M);
+  // scanning beams: a thin accent line from each hovering drone to its window
+  M.globalCompositeOperation = 'lighter'; M.lineWidth = 0.8 * U;
+  for (const d of drones) if (d.st === 'scan') {
+    M.strokeStyle = 'rgb(0,140,0)'; M.beginPath(); M.moveTo(d.x, d.y); M.lineTo(d.win.x - 1 * U, d.win.y + 2.5 * U); M.lineTo(d.win.x + 3 * U, d.win.y + 2.5 * U); M.closePath(); M.stroke();
+  }
+  M.globalCompositeOperation = 'source-over';
+  drawSaucer(M);
+}
+
+/* The city: dim towers, every window a cell the drones can map. */
+function drawCity(M) {
+  for (const t of towers) {
+    const g = M.createLinearGradient(t.x, 0, t.x + t.w, 0);
+    g.addColorStop(0, 'rgb(62,0,0)'); g.addColorStop(1, 'rgb(28,0,0)');
+    M.fillStyle = g; M.fillRect(t.x, t.y, t.w, MH - t.y);
+    M.fillStyle = 'rgb(120,0,0)'; M.fillRect(t.x, t.y, t.w, 0.8 * U);
+    if (t.spire) { M.fillRect(t.x + t.w / 2 - 0.5, t.y - 10 * U, 1, 10 * U); M.fillStyle = `rgb(0,${(Math.sin(time * 4 + t.x) > 0.6 ? 255 : 40)},0)`; M.fillRect(t.x + t.w / 2 - 1, t.y - 11 * U, 2, 2); }
+  }
+  for (const w of wins) {
+    M.fillStyle = w.seen || w.lit ? `rgb(0,${(70 + 185 * w.lit) | 0},0)` : 'rgb(12,0,0)';
+    M.fillRect(w.x, w.y, 2.2 * U, 2.6 * U);
+  }
+}
+
+/* The saucer, seen a little from below: rim band with a moving sheen, lights that run
+   around the rim, a glass dome with the pilot inside, and the bay underneath. */
+function drawSaucer(M) {
+  const s = ship, sil = v => `rgb(${v | 0},0,0)`;
+  M.save(); M.translate(s.x, s.y); M.rotate(s.tilt); M.scale(U, U);
+  const under = M.createRadialGradient(0, 22, 2, 0, 22, 60);
+  under.addColorStop(0, `rgb(0,${(60 * s.bay) | 0},0)`); under.addColorStop(1, 'rgb(0,0,0)');
+  M.globalCompositeOperation = 'lighter'; M.fillStyle = under; M.beginPath(); M.ellipse(0, 24, 34, 9, 0, 0, TAU); M.fill();
+  M.globalCompositeOperation = 'source-over';
+  // dome glass and pilot
+  M.save(); M.beginPath(); M.ellipse(0, -14, 36, 34, 0, Math.PI, TAU); M.closePath(); M.clip();
+  const dg = M.createLinearGradient(0, -41, 0, -14); dg.addColorStop(0, sil(70)); dg.addColorStop(1, sil(18));
+  M.fillStyle = dg; M.fillRect(-37, -49, 74, 36);
+  drawHead(M, 2, -26, 0.5, 0.08 * Math.sin(time * 0.5), 1, Math.sin(time * 0.3), 0.6);
+  M.restore();
+  M.strokeStyle = sil(235); M.lineWidth = 1.2; M.beginPath(); M.ellipse(0, -14, 36, 34, 0, Math.PI * 1.08, Math.PI * 1.42); M.stroke();
+  // lower hull
+  const lg = M.createLinearGradient(0, -2, 0, 22); lg.addColorStop(0, sil(170)); lg.addColorStop(1, sil(35));
+  M.fillStyle = lg; M.beginPath(); M.ellipse(0, 6, 88, 17, 0, 0, Math.PI); M.fill();
+  // upper hull
+  const ug = M.createLinearGradient(-60, -16, 60, 0); ug.addColorStop(0, sil(90)); ug.addColorStop(0.35, sil(240)); ug.addColorStop(1, sil(80));
+  M.fillStyle = ug; M.beginPath(); M.ellipse(0, -8, 62, 13, 0, Math.PI, TAU); M.lineTo(62, 0); M.lineTo(-62, 0); M.fill();
+  // rim band: sheen stripes slide with the spin
+  const rg = M.createLinearGradient(-100, 0, 100, 0), sh = (s.rot * 0.2) % 1;
+  for (let k = 0; k <= 10; k++) { const p = k / 10; rg.addColorStop(p, sil(110 + 140 * Math.pow(Math.abs(Math.sin((p + sh) * Math.PI * 2.5)), 3))); }
+  M.fillStyle = rg; M.beginPath(); M.ellipse(0, 0, 100, 11, 0, 0, TAU); M.fill();
+  M.strokeStyle = sil(30); M.lineWidth = 0.8;
+  for (let k = 0; k < 24; k++) { const a = s.rot + k / 24 * TAU; if (Math.sin(a) > 0.05) { const x = Math.cos(a) * 99; M.beginPath(); M.moveTo(x, Math.sin(a) * 4 - 4); M.lineTo(x, Math.sin(a) * 4 + 4); M.stroke(); } }
+  // running lights on the near side of the rim
+  for (let k = 0; k < 16; k++) {
+    const a = -s.rot * 1.6 + k / 16 * TAU, z = Math.sin(a); if (z < 0.1) continue;
+    M.fillStyle = `rgb(0,${(80 + 175 * z * (k % 4 === (((time * 6) | 0) % 4) ? 1 : 0.55)) | 0},0)`;
+    M.beginPath(); M.arc(Math.cos(a) * 94, z * 7, 1.8, 0, TAU); M.fill();
+  }
+  // bay
+  M.fillStyle = `rgb(0,${(90 + 165 * s.bay) | 0},0)`; M.beginPath(); M.ellipse(0, 19, 16, 3.5, 0, 0, TAU); M.fill();
+  M.strokeStyle = sil(200); M.lineWidth = 1; M.stroke();
+  M.restore();
+}
+
+/* Drones are single glyphs, each pulling a short tail of dots. */
+function overlay() {
+  for (const d of drones) {
+    if (d.st === 'dock') continue;
+    for (let i = 0; i < d.trail.length - 2; i += 2) put('.', d.trail[i] / 2 - 0.5, d.trail[i + 1] / 3 - 0.5, 0.12 + i * 0.05, true);
+    const ch = d.st === 'scan' ? '*' : d.st === 'home' ? '^' : 'v';
+    put(ch, d.x / 2 - 0.5, d.y / 3 - 0.5, 1, d.st !== 'home');
+  }
+}
+
+function onTap(x) { focus = { x, t: 6 }; }
+
+/* The head: tall bald cranium, narrow chin, black almond eyes, a seam and a port at the temple.
+   Drawn in a 100-unit box, then scaled. Red channel is silver, green is the accent. */
+function drawHead(M, cx, cy, s, rot, blink, look, glow) {
+  M.save(); M.translate(cx, cy); M.rotate(rot); M.scale(s, s);
+  const sil = v => `rgb(${v | 0},0,0)`;
+  M.beginPath();
+  M.moveTo(0, -52);
+  M.bezierCurveTo(31, -52, 39, -26, 36, -6);
+  M.bezierCurveTo(33, 14, 20, 32, 8, 41);
+  M.quadraticCurveTo(0, 45, -8, 41);
+  M.bezierCurveTo(-20, 32, -33, 14, -36, -6);
+  M.bezierCurveTo(-39, -26, -31, -52, 0, -52);
+  const g = M.createRadialGradient(-11, -30, 4, -4, -8, 70);
+  g.addColorStop(0, sil(250)); g.addColorStop(0.22, sil(170)); g.addColorStop(0.6, sil(105)); g.addColorStop(1, sil(45));
+  M.fillStyle = g; M.fill();
+  // seams: the plate line over the crown and down the cheek
+  M.lineCap = 'round'; M.strokeStyle = sil(40); M.lineWidth = 1.6;
+  M.beginPath(); M.moveTo(-6, -50); M.bezierCurveTo(-30, -44, -38, -22, -30, -2); M.bezierCurveTo(-26, 10, -22, 20, -14, 32); M.stroke();
+  M.beginPath(); M.moveTo(24, -36); M.bezierCurveTo(32, -22, 30, -6, 26, 6); M.stroke();
+  M.strokeStyle = sil(230); M.lineWidth = 0.8;
+  M.beginPath(); M.moveTo(-4, -48.5); M.bezierCurveTo(-27, -43, -35, -22, -28, -3); M.stroke();
+  // temple port
+  M.fillStyle = sil(28); M.beginPath(); M.arc(-31, -9, 6.5, 0, TAU); M.fill();
+  M.strokeStyle = sil(235); M.lineWidth = 1.6; M.beginPath(); M.arc(-31, -9, 6.5, 0, TAU); M.stroke();
+  M.fillStyle = `rgb(0,${(90 + 165 * glow) | 0},0)`; M.beginPath(); M.arc(-31, -9, 2.6, 0, TAU); M.fill();
+  // eyes: dark sockets, black almonds tilted up at the outer corners, one point of light
+  for (const sd of [-1, 1]) {
+    M.fillStyle = sil(78); M.beginPath(); M.ellipse(sd * 15.5, 1, 17, 10.5, -sd * 0.42, 0, TAU); M.fill();
+    M.fillStyle = '#000'; M.beginPath(); M.ellipse(sd * 15.5, 1.5, 15, Math.max(0.6, 8.6 * blink), -sd * 0.42, 0, TAU); M.fill();
+    if (blink > 0.5) { M.fillStyle = sil(255); M.beginPath(); M.arc(sd * 15 + look * 4 - 3, -1, 1.5, 0, TAU); M.fill(); }
+  }
+  // nose ridge, nostrils, mouth
+  M.strokeStyle = sil(150); M.lineWidth = 1; M.beginPath(); M.moveTo(0, 6); M.lineTo(0, 20); M.stroke();
+  M.fillStyle = sil(60); M.beginPath(); M.arc(-2.4, 22, 1, 0, TAU); M.arc(2.4, 22, 1, 0, TAU); M.fill();
+  M.strokeStyle = sil(70); M.lineWidth = 1.2; M.beginPath(); M.moveTo(-6, 31); M.quadraticCurveTo(0, 32.5, 6, 31); M.stroke();
+  M.restore();
+}
+
+/* ================= the glyph field: shared by every scene ================= */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const smooth = t => t * t * (3 - 2 * t);
+function rng(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const R = rng(1977);
+
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+const mk = document.createElement('canvas'), M = mk.getContext('2d', { willReadFrequently: true });
+const bl = document.createElement('canvas'), B = bl.getContext('2d');
+let W = 0, H = 0, DPR = 1, CW = 6, CH = 9, COLS = 0, ROWS = 0, MW = 0, MH = 0, U = 1;
+let IMG = null, SKIP = null, paused = false, showMask = false, time = 0;
+
+/* The scene is painted as grey shapes into a small mask: two samples across and three down
+   for every character cell. Red is silver, green is the accent colour. */
+const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
+const MATCH = " .'`,-:;_~\"^!|/\\()<>+=*icoxvsrtlzunea7jJLTYV%IOX#08&@MWBN";   // the glyphs the matcher may use
+const CI = {}; [...CHARS].forEach((c, i) => CI[c] = i);
+const MI = [...MATCH].map(c => CI[c]);
+let atlas = null, DESC = [], cache = new Int16Array(15625);
+
+/* Measure every glyph: how much ink falls in each of its six regions. */
+function buildAtlas() {
+  const s = 4, w = CW * s, h = CH * s;
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const g = t.getContext('2d', { willReadFrequently: true });
+  g.font = `500 ${CH * s * 1.02}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  DESC = []; let max = 0;
+  for (const ch of CHARS) {
+    g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillText(ch, w / 2, h / 2 + s);
+    const d = g.getImageData(0, 0, w, h).data, v = [0, 0, 0, 0, 0, 0];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[Math.min(2, (y * 3 / h) | 0) * 2 + ((x * 2 / w) | 0)] += d[(y * w + x) * 4 + 3];
+    for (let k = 0; k < 6; k++) { v[k] /= 255 * (w / 2) * (h / 3); max = Math.max(max, v[k]); }
+    DESC.push(v);
+  }
+  for (const v of DESC) for (let k = 0; k < 6; k++) v[k] /= max;
+  cache.fill(-1);
+  const cw = Math.round(CW * DPR), chh = Math.round(CH * DPR);
+  atlas = document.createElement('canvas'); atlas.width = CHARS.length * cw; atlas.height = chh * 2;
+  const a = atlas.getContext('2d');
+  a.font = `500 ${CH * DPR * 1.02}px "IBM Plex Mono", monospace`; a.textAlign = 'center'; a.textBaseline = 'middle';
+  [SILVER, ACC].forEach((c, row) => {
+    a.fillStyle = `rgb(${c})`;
+    [...CHARS].forEach((ch, i) => a.fillText(ch, i * cw + cw / 2, row * chh + chh / 2 + DPR));
+  });
+}
+const SILVER = [228, 233, 240];
+
+/* Pick the glyph whose six regions look most like the six samples. Answers are cached. */
+function matchGlyph(v) {
+  let key = 0;
+  for (let k = 5; k >= 0; k--) key = key * 5 + Math.round(v[k] * 4);
+  if (cache[key] >= 0) return cache[key];
+  let best = 0, bd = 1e9;  // index 0 is the space
+  for (const i of MI) {
+    const d = DESC[i]; let e = 0;
+    for (let k = 0; k < 6; k++) { const q = Math.round(v[k] * 4) / 4 - d[k]; e += q * q; }
+    if (e < bd) { bd = e; best = i; }
+  }
+  return cache[key] = best;
+}
+
+function render() {
+  IMG = M.getImageData(0, 0, MW, MH).data;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (showMask) { ctx.imageSmoothingEnabled = false; ctx.drawImage(mk, 0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = true; return; }
+  const cw = Math.round(CW * DPR), ch = Math.round(CH * DPR), v = [0, 0, 0, 0, 0, 0];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (SKIP && SKIP[r * COLS + c]) continue;
+    let s = 0, a = 0, hi = 0;
+    for (let k = 0; k < 6; k++) {
+      const p = ((r * 3 + (k >> 1)) * MW + c * 2 + (k & 1)) * 4, sr = IMG[p], ag = IMG[p + 1], m = sr > ag ? sr : ag;
+      v[k] = m / 300; s += sr; a += ag; if (m > hi) hi = m;
+    }
+    if (hi < 30) continue;
+    const g = matchGlyph(v); if (!g) continue;
+    ctx.globalAlpha = Math.min(1, 0.3 + (s > a ? s : a) / 1530 * 1.15);
+    ctx.drawImage(atlas, g * cw, a > s * 0.8 ? ch : 0, cw, ch, Math.round(c * CW * DPR), Math.round(r * CH * DPR), cw, ch);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* Draw one glyph straight onto the screen at a cell position (for the small things). */
+function put(chr, cx, cy, alpha, acc) {
+  const g = CI[chr]; if (g === undefined) return;
+  const cw = Math.round(CW * DPR), ch = Math.round(CH * DPR);
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(atlas, g * cw, acc ? ch : 0, cw, ch, Math.round(cx * CW * DPR), Math.round(cy * CH * DPR), cw, ch);
+}
+/* Accent level of the mask under a cell, 0..1 */
+function accentAt(c, r) { if (!IMG) return 0; const p = ((r * 3 + 1) * MW + c * 2) * 4; return IMG[p + 1] / 255; }
+
+/* Bloom: blur a small copy of the frame and add it back on top. */
+function bloom() {
+  B.globalCompositeOperation = 'copy'; B.filter = 'blur(2px)';
+  B.drawImage(cv, 0, 0, bl.width, bl.height);
+  B.filter = 'none';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85;
+  ctx.drawImage(bl, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 0.5; ctx.drawImage(bl, -6 * DPR, -6 * DPR, cv.width + 12 * DPR, cv.height + 12 * DPR);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
+
+/* ================= the code panel: this page's own source ================= */
+const SRC = $('src').textContent.replace(/^\n+/, '').split('\n');
+const pre = $('code'), lineEls = [];
+SRC.forEach((t, i) => { const d = document.createElement('div'); const n = document.createElement('i'); n.textContent = String(i + 1).padStart(3); d.append(n, t || ' '); pre.appendChild(d); lineEls.push(d); });
+let hotWant = null, hotNow = null, hotAt = -1e9, hotLit = [];
+function hot(name) { hotWant = name; hotWant_t = performance.now(); }
+let hotWant_t = 0, tourI = 0;
+function codeTick(now) {
+  if (now - hotAt < 1600) return;
+  let name = hotWant && now - hotWant_t < 2000 ? hotWant : null;
+  if (!name || name === hotNow) { if (now - hotAt < 3600) return; name = FN_TOUR[tourI++ % FN_TOUR.length]; }
+  const s = SRC.findIndex(l => l.includes('function ' + name + '('));
+  if (s < 0) return;
+  let e = s; while (e < SRC.length - 1 && !/^}/.test(SRC[e])) e++;
+  hotLit.forEach(el => el.classList.remove('on'));
+  hotLit = lineEls.slice(s, e + 1); hotLit.forEach(el => el.classList.add('on'));
+  pre.scrollTo({ top: lineEls[s].offsetTop - 8, behavior: 'smooth' });
+  $('fn').textContent = name + '()'; hotNow = name; hotAt = now; hotWant = null;
+}
+
+/* ================= sizing, input, loop ================= */
+function resize() {
+  W = stage.clientWidth; H = Math.max(320, Math.round(W * 0.62));
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  CH = W < 640 ? 7 : 9; CW = W < 640 ? 5 : 6;
+  COLS = Math.floor(W / CW); ROWS = Math.floor(H / CH);
+  cv.style.height = H + 'px'; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  MW = COLS * 2; MH = ROWS * 3; mk.width = MW; mk.height = MH; U = Math.min(MH / 200, MW / 330);
+  bl.width = Math.ceil(cv.width / 4); bl.height = Math.ceil(cv.height / 4);
+  buildAtlas(); init();
+}
+stage.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect();
+  onTap((e.clientX - r.left) / CW * 2, (e.clientY - r.top) / CH * 3);
+  if (paused) setPaused(false);
+});
+function setPaused(p) { paused = p; $('pause').setAttribute('aria-pressed', p); $('pause').textContent = p ? 'Play' : 'Pause'; }
+$('pause').addEventListener('click', () => setPaused(!paused));
+$('mask').addEventListener('change', e => showMask = e.target.checked);
+
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (!paused) {
+    time += dt; update(dt);
+    M.setTransform(1, 0, 0, 1, 0, 0); M.globalCompositeOperation = 'source-over'; M.globalAlpha = 1;
+    M.fillStyle = '#000'; M.fillRect(0, 0, MW, MH);
+    scene(M);
+    render();
+    if (!showMask) { overlay(); bloom(); }
+    codeTick(now);
+  }
+  requestAnimationFrame(frame);
+}
+let lastW = 0;
+new ResizeObserver(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; resize(); } }).observe(stage);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildAtlas(); });
+resize();
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 300; i++) { time += 1 / 60; update(1 / 60); } }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Probe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* One dark look by choice: silver glyphs on black with a single accent. */
+:root { color-scheme: dark; --bg: #000; --ink: #7d838d; --ink-strong: #e9edf2; --rule: #1b1e24; --acc: rgb(150,255,176);
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; --display: "Space Grotesk", system-ui, sans-serif; }
+html, body { background: var(--bg); margin: 0; }
+body { color: var(--ink); font: 14px/1.5 var(--mono); padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.kicker { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+h1 { font: 700 clamp(26px, 5vw, 40px)/1.05 var(--display); color: var(--ink-strong); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.lede { margin: 0; max-width: 66ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border-block: 1px solid var(--rule); padding: 8px 0; font-variant-numeric: tabular-nums; }
+.bar b { color: var(--acc); font-weight: 500; }
+.bar .sp { flex: 1; }
+button { font: inherit; color: var(--ink-strong); background: #0b0c0f; border: 1px solid #2a2e36; border-radius: 3px; padding: 4px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: .08em; }
+button:hover { border-color: var(--acc); }
+.check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+input { accent-color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.stage { position: relative; border: 1px solid var(--rule); cursor: crosshair; overflow: hidden; background: #000; touch-action: manipulation; }
+canvas { display: block; width: 100%; }
+.code { border: 1px solid var(--rule); background: #030405; min-width: 0; }
+.code-head { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; font-size: 12px; border-bottom: 1px solid var(--rule); text-transform: uppercase; letter-spacing: .08em; }
+.code-head b { color: var(--acc); font-weight: 500; text-transform: none; letter-spacing: 0; }
+pre { margin: 0; height: 240px; overflow: auto; font: 12px/1.55 var(--mono); padding: 8px 0; color: #50565f; position: relative; }
+pre div { white-space: pre; padding: 0 12px; transition: color .4s, background .4s; }
+pre div i { display: inline-block; width: 4ch; margin-right: 1ch; color: #2c3037; font-style: normal; user-select: none; }
+pre div.on { color: #dfe5ee; background: rgba(255,255,255,.035); }
+footer p { margin: 0 0 4px; font-size: 12px; max-width: 72ch; }
+</style>
+<script>(function(d){d.classList.add('ua-skin');d.setAttribute('data-piece','crawler');if(/[?&]embed=1\b/.test(location.search))d.classList.add('ua-embed');})(document.documentElement);</script><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../../skin.css">
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Alien crawler study No. 03</p>
+  <h1>The Probe</h1>
+  <p class="lede">A probe reads a page by taking its words. Its beam lifts a word letter by letter into the hull, and when the hold is full it gives every letter back to the place it was taken from.</p>
+  <div class="bar"><span>Specimens <b id="s-spec">0</b></span><span>Letters taken <b id="s-let">0</b></span><span class="sp"></span>
+    <label class="check"><input id="mask" type="checkbox"> Show the mask</label>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="A chrome probe with one black almond eye hovering over a paragraph of text, lifting words into its beam letter by letter."></canvas></div>
+  <section class="code" aria-label="Source code of this page">
+    <div class="code-head"><span>Source, running now</span><b id="fn">-</b></div>
+    <pre id="code"></pre>
+  </section>
+  <footer>
+    <p>Click a word to choose the next specimen. "Show the mask" swaps the glyphs for the grey shapes they are matched against.</p>
+    <p>Directed by Ian Moreno. Drawn in code by Claude, an AI. Every character on this page was placed by code, not by hand.</p>
+  </footer>
+</div>
+<script id="src">
+(() => {
+'use strict';
+/* ================= No. 03: the probe ================= */
+const ACC = [150, 255, 176];
+const FN_TOUR = ['abduct', 'layoutText', 'drawProbe', 'drawBeam', 'matchGlyph', 'bloom'];
+const TEXT = 'This page is made of characters and nothing else. The probe above it is a set of grey shapes, sampled six times in every character cell and matched against a measured alphabet, so each curve of its hull is a letter chosen for its shape. It studies a page by taking words away. A scan picks a word, the beam lifts its letters one at a time, and the hull keeps them. When the hold is full it gives everything back, letter by letter, to the exact place each one was taken from. Nothing is lost. Click a word to choose the next specimen.';
+let pr = null, words = [], parts = [], hold = [], stars = [], taken = 0, queued = null;
+
+function init() {
+  layoutText();
+  stars = Array.from({ length: Math.round(MW * MH / 900) }, () => ({ x: R() * MW, y: R() * MH * 0.42, b: 40 + R() * 120, p: R() * TAU }));
+  pr = { x: MW * 0.5, y: 34 * U, vx: 0, st: 'seek', t: 0, word: null, li: 0, beam: 0, scan: 0, look: 0 };
+  parts = []; hold = []; pickNext();
+}
+
+/* Lay the paragraph out on the character grid. Each word remembers its cells. */
+function layoutText() {
+  words = []; SKIP = new Uint8Array(COLS * ROWS);
+  const c0 = 3, c1 = COLS - 3, r1 = ROWS - 2;
+  const all = TEXT.split(' ');
+  let lines = 1, x = c0;
+  for (const t of all) { if (x + t.length > c1) { lines++; x = c0; } x += t.length + 1; }
+  const top = Math.round(ROWS * 0.54), gap = clamp(Math.floor((r1 - top) / lines), 1, 4);
+  let c = c0, r = top;
+  for (const t of all) {
+    if (c + t.length > c1) { c = c0; r += gap; }
+    if (r > r1) break;
+    words.push({ t, c, r, gone: new Uint8Array(t.length), key: t.replace(/[^A-Za-z]/g, '').length >= 5 });
+    c += t.length + 1;
+  }
+}
+
+function pickNext() {
+  const pool = words.filter(w => w.key && !w.gone[0] && !hold.includes(w));
+  pr.word = queued && !queued.gone[0] ? queued : pool[(R() * pool.length) | 0];
+  queued = null; pr.st = 'seek';
+}
+
+function update(dt) {
+  const p = pr, w = p.word;
+  const tx = p.st === 'return' ? MW / 2 : (w.c + w.t.length / 2) * 2;
+  p.vx = lerp(p.vx, clamp((tx - p.x) * 1.6, -60 * U, 60 * U), dt * 2.5);
+  p.x += p.vx * dt; p.y = 44 * U + Math.sin(time * 1.4) * 2 * U;
+  p.look = lerp(p.look, clamp(p.vx / (30 * U), -1, 1), dt * 4);
+  abduct(dt);
+  for (const q of parts) {
+    if (q.up) {
+      q.vy -= 70 * U * dt; q.y += q.vy * dt;
+      q.x += (p.x - q.x) * dt * 2.2 + Math.sin(time * 6 + q.ph) * 6 * U * dt;
+      if (q.y < p.y + 24 * U) { q.dead = 1; taken++; }
+    } else {
+      q.t += dt / 1.1; const e = smooth(clamp(q.t, 0, 1));
+      q.x = lerp(p.x, q.hx, e) + Math.sin(q.t * 9 + q.ph) * 3 * U * (1 - e); q.y = lerp(p.y + 26 * U, q.hy, e);
+      if (q.t >= 1) { q.dead = 1; q.w.gone[q.i] = 0; }
+    }
+  }
+  parts = parts.filter(q => !q.dead);
+  SKIP.fill(0);
+  for (const w of words) for (let i = 0; i < w.t.length; i++) if (!w.gone[i]) SKIP[w.r * COLS + w.c + i] = 1;
+  $('s-spec').textContent = hold.length; $('s-let').textContent = taken;
+}
+
+/* The routine: hover over a word, scan it, lift its letters one by one, keep it.
+   When the hold has seven words, open the beam wide and put every letter back. */
+function abduct(dt) {
+  const p = pr, w = p.word;
+  p.t += dt;
+  if (p.st === 'seek') {
+    p.beam = lerp(p.beam, 0, dt * 5);
+    if (Math.abs((w.c + w.t.length / 2) * 2 - p.x) < 2 * U && Math.abs(p.vx) < 6 * U) { p.st = 'scan'; p.t = 0; hot('drawBeam'); }
+  } else if (p.st === 'scan') {
+    p.beam = lerp(p.beam, 1, dt * 6); p.scan = p.t / 0.9;
+    if (p.t > 0.9) { p.st = 'lift'; p.t = 0; p.li = 0; hot('abduct'); }
+  } else if (p.st === 'lift') {
+    if (p.li < w.t.length && p.t > 0.08 * p.li) {
+      const i = p.li++;
+      w.gone[i] = 1;
+      parts.push({ up: 1, ch: w.t[i], x: (w.c + i) * 2 + 1, y: w.r * 3 + 1.5, vy: -8 * U, ph: R() * TAU });
+    }
+    if (p.li >= w.t.length && !parts.some(q => q.up)) { hold.push(w); p.st = 'digest'; p.t = 0; }
+  } else if (p.st === 'digest') {
+    p.beam = lerp(p.beam, 0, dt * 5);
+    if (p.t > 0.7) { if (hold.length >= 7) { p.st = 'return'; p.t = 0; p.li = 0; hot('abduct'); } else pickNext(); }
+  } else if (p.st === 'return') {
+    p.beam = lerp(p.beam, 1, dt * 3);
+    const all = hold.flatMap(w => [...w.t].map((ch, i) => ({ w, i, ch })));
+    while (p.li < all.length && p.t > 1 + p.li * 0.03) {
+      const a = all[p.li++];
+      parts.push({ up: 0, ch: a.ch, w: a.w, i: a.i, t: 0, hx: (a.w.c + a.i) * 2 + 1, hy: a.w.r * 3 + 1.5, ph: R() * TAU, x: p.x, y: p.y });
+    }
+    if (p.li >= all.length && !parts.length) { hold = []; pickNext(); }
+  }
+}
+
+function scene(M) {
+  for (const s of stars) { M.fillStyle = `rgb(${(s.b * (0.6 + 0.4 * Math.sin(time + s.p))) | 0},0,0)`; M.fillRect(s.x, s.y, 1, 1); }
+  drawBeam(M);
+  drawProbe(M);
+}
+
+/* The beam: a trapezoid of green from the emitter down to the word, with bands climbing it. */
+function drawBeam(M) {
+  const p = pr, w = p.word; if (p.beam < 0.02) return;
+  const wide = p.st === 'return';
+  const x0 = wide ? 4 : (w.c - 1.5) * 2, x1 = wide ? MW - 4 : (w.c + w.t.length + 1.5) * 2;
+  const y0 = p.y + 26 * U, y1 = wide ? MH - 2 : w.r * 3 + 4;
+  M.globalCompositeOperation = 'lighter';
+  const g = M.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, `rgb(0,${(190 * p.beam) | 0},0)`); g.addColorStop(1, `rgb(0,${(70 * p.beam) | 0},0)`);
+  M.fillStyle = g;
+  M.beginPath(); M.moveTo(p.x - 8 * U, y0); M.lineTo(p.x + 8 * U, y0); M.lineTo(x1, y1); M.lineTo(x0, y1); M.closePath(); M.fill();
+  M.save(); M.clip();
+  M.fillStyle = `rgb(0,${(120 * p.beam) | 0},0)`;
+  for (let k = 0; k < 6; k++) { const y = y1 - ((time * 0.6 + k / 6) % 1) * (y1 - y0); M.fillRect(0, y, MW, 1); }
+  M.restore();
+  if (p.st === 'scan') { M.fillStyle = 'rgb(0,255,0)'; M.fillRect(lerp(x0, x1, p.scan), y1 - 5, 1.5, 5); }
+  M.globalCompositeOperation = 'source-over';
+}
+
+/* The probe: a chrome pod with one black almond eye, two side ports, an antenna and an emitter. */
+function drawProbe(M) {
+  const p = pr, sil = v => `rgb(${v | 0},0,0)`;
+  M.save(); M.translate(p.x, p.y); M.rotate(p.vx / (300 * U)); M.scale(1.5 * U, 1.5 * U);
+  M.strokeStyle = sil(200); M.lineWidth = 1; M.beginPath(); M.moveTo(0, -17); M.lineTo(3, -25); M.stroke();
+  M.fillStyle = `rgb(0,${Math.sin(time * 5) > 0 ? 255 : 60},0)`; M.beginPath(); M.arc(3, -26, 1.6, 0, TAU); M.fill();
+  const g = M.createRadialGradient(-10, -9, 2, -2, -2, 36);
+  g.addColorStop(0, sil(250)); g.addColorStop(0.35, sil(175)); g.addColorStop(0.8, sil(85)); g.addColorStop(1, sil(40));
+  M.fillStyle = g; M.beginPath(); M.ellipse(0, 0, 32, 18, 0, 0, TAU); M.fill();
+  M.strokeStyle = sil(40); M.lineWidth = 1.4; M.beginPath(); M.ellipse(0, 2, 31, 9, 0, 0.15, Math.PI - 0.15); M.stroke();
+  M.strokeStyle = sil(225); M.lineWidth = 0.7; M.beginPath(); M.ellipse(0, 3.5, 30, 9, 0, 0.3, Math.PI - 0.3); M.stroke();
+  for (const sd of [-1, 1]) {
+    M.fillStyle = sil(30); M.beginPath(); M.arc(sd * 24, 1, 4, 0, TAU); M.fill();
+    M.strokeStyle = sil(235); M.lineWidth = 1; M.stroke();
+    M.fillStyle = `rgb(0,${(120 + 120 * p.beam) | 0},0)`; M.beginPath(); M.arc(sd * 24, 1, 1.6, 0, TAU); M.fill();
+  }
+  const open = p.st === 'digest' ? 0.4 + 0.6 * Math.abs(Math.cos(p.t * 9)) : 1;
+  M.fillStyle = sil(70); M.beginPath(); M.moveTo(-17, -1); M.quadraticCurveTo(0, -13, 17, -6); M.quadraticCurveTo(2, 9, -17, -1); M.fill();
+  M.save(); M.translate(0, -3); M.scale(1, open);
+  M.fillStyle = '#000'; M.beginPath(); M.moveTo(-15, 2); M.quadraticCurveTo(0, -9, 15, -3); M.quadraticCurveTo(2, 7, -15, 2); M.fill();
+  M.restore();
+  M.fillStyle = sil(255); M.beginPath(); M.arc(p.look * 6 - 3, -4, 1.4, 0, TAU); M.fill();
+  M.fillStyle = sil(60); M.beginPath(); M.ellipse(0, 16.5, 9, 3, 0, 0, TAU); M.fill();
+  M.fillStyle = `rgb(0,${(80 + 175 * p.beam) | 0},0)`; M.beginPath(); M.ellipse(0, 17, 6, 1.8, 0, 0, TAU); M.fill();
+  M.restore();
+}
+
+/* Text and flying letters are real characters, drawn straight to the grid. */
+function overlay() {
+  for (const w of words) for (let i = 0; i < w.t.length; i++) {
+    if (w.gone[i]) continue;
+    const a = accentAt(w.c + i, w.r), target = w === pr.word && pr.st !== 'seek';
+    put(w.t[i], w.c + i, w.r, a > 0.15 || target ? 1 : w.key ? 0.62 : 0.4, a > 0.15 || target);
+  }
+  for (const q of parts) put(q.ch, q.x / 2 - 0.5, q.y / 3 - 0.5, 1, true);
+  put('H', 2, 2, 0.5); put('O', 3, 2, 0.5); put('L', 4, 2, 0.5); put('D', 5, 2, 0.5);
+  hold.forEach((w, k) => { const s = String(k + 1).padStart(2, '0') + ' ' + w.t.replace(/[^A-Za-z]/g, '').toLowerCase(); [...s].forEach((ch, i) => put(ch, 2 + i, 4 + k * 1.5, 0.9, i > 2)); });
+}
+
+function onTap(x, y) {
+  const c = Math.floor(x / 2), r = Math.floor(y / 3);
+  const w = words.find(w => w.r === r && c >= w.c && c < w.c + w.t.length && !w.gone[0] && !hold.includes(w));
+  if (!w) return;
+  queued = w;
+  if (pr.st === 'seek') pickNext();
+}
+
+/* The head: tall bald cranium, narrow chin, black almond eyes, a seam and a port at the temple.
+   Drawn in a 100-unit box, then scaled. Red channel is silver, green is the accent. */
+function drawHead(M, cx, cy, s, rot, blink, look, glow) {
+  M.save(); M.translate(cx, cy); M.rotate(rot); M.scale(s, s);
+  const sil = v => `rgb(${v | 0},0,0)`;
+  M.beginPath();
+  M.moveTo(0, -52);
+  M.bezierCurveTo(31, -52, 39, -26, 36, -6);
+  M.bezierCurveTo(33, 14, 20, 32, 8, 41);
+  M.quadraticCurveTo(0, 45, -8, 41);
+  M.bezierCurveTo(-20, 32, -33, 14, -36, -6);
+  M.bezierCurveTo(-39, -26, -31, -52, 0, -52);
+  const g = M.createRadialGradient(-11, -30, 4, -4, -8, 70);
+  g.addColorStop(0, sil(250)); g.addColorStop(0.22, sil(170)); g.addColorStop(0.6, sil(105)); g.addColorStop(1, sil(45));
+  M.fillStyle = g; M.fill();
+  // seams: the plate line over the crown and down the cheek
+  M.lineCap = 'round'; M.strokeStyle = sil(40); M.lineWidth = 1.6;
+  M.beginPath(); M.moveTo(-6, -50); M.bezierCurveTo(-30, -44, -38, -22, -30, -2); M.bezierCurveTo(-26, 10, -22, 20, -14, 32); M.stroke();
+  M.beginPath(); M.moveTo(24, -36); M.bezierCurveTo(32, -22, 30, -6, 26, 6); M.stroke();
+  M.strokeStyle = sil(230); M.lineWidth = 0.8;
+  M.beginPath(); M.moveTo(-4, -48.5); M.bezierCurveTo(-27, -43, -35, -22, -28, -3); M.stroke();
+  // temple port
+  M.fillStyle = sil(28); M.beginPath(); M.arc(-31, -9, 6.5, 0, TAU); M.fill();
+  M.strokeStyle = sil(235); M.lineWidth = 1.6; M.beginPath(); M.arc(-31, -9, 6.5, 0, TAU); M.stroke();
+  M.fillStyle = `rgb(0,${(90 + 165 * glow) | 0},0)`; M.beginPath(); M.arc(-31, -9, 2.6, 0, TAU); M.fill();
+  // eyes: dark sockets, black almonds tilted up at the outer corners, one point of light
+  for (const sd of [-1, 1]) {
+    M.fillStyle = sil(78); M.beginPath(); M.ellipse(sd * 15.5, 1, 17, 10.5, -sd * 0.42, 0, TAU); M.fill();
+    M.fillStyle = '#000'; M.beginPath(); M.ellipse(sd * 15.5, 1.5, 15, Math.max(0.6, 8.6 * blink), -sd * 0.42, 0, TAU); M.fill();
+    if (blink > 0.5) { M.fillStyle = sil(255); M.beginPath(); M.arc(sd * 15 + look * 4 - 3, -1, 1.5, 0, TAU); M.fill(); }
+  }
+  // nose ridge, nostrils, mouth
+  M.strokeStyle = sil(150); M.lineWidth = 1; M.beginPath(); M.moveTo(0, 6); M.lineTo(0, 20); M.stroke();
+  M.fillStyle = sil(60); M.beginPath(); M.arc(-2.4, 22, 1, 0, TAU); M.arc(2.4, 22, 1, 0, TAU); M.fill();
+  M.strokeStyle = sil(70); M.lineWidth = 1.2; M.beginPath(); M.moveTo(-6, 31); M.quadraticCurveTo(0, 32.5, 6, 31); M.stroke();
+  M.restore();
+}
+
+/* ================= the glyph field: shared by every scene ================= */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const smooth = t => t * t * (3 - 2 * t);
+function rng(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const R = rng(1977);
+
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+const mk = document.createElement('canvas'), M = mk.getContext('2d', { willReadFrequently: true });
+const bl = document.createElement('canvas'), B = bl.getContext('2d');
+let W = 0, H = 0, DPR = 1, CW = 6, CH = 9, COLS = 0, ROWS = 0, MW = 0, MH = 0, U = 1;
+let IMG = null, SKIP = null, paused = false, showMask = false, time = 0;
+
+/* The scene is painted as grey shapes into a small mask: two samples across and three down
+   for every character cell. Red is silver, green is the accent colour. */
+const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
+const MATCH = " .'`,-:;_~\"^!|/\\()<>+=*icoxvsrtlzunea7jJLTYV%IOX#08&@MWBN";   // the glyphs the matcher may use
+const CI = {}; [...CHARS].forEach((c, i) => CI[c] = i);
+const MI = [...MATCH].map(c => CI[c]);
+let atlas = null, DESC = [], cache = new Int16Array(15625);
+
+/* Measure every glyph: how much ink falls in each of its six regions. */
+function buildAtlas() {
+  const s = 4, w = CW * s, h = CH * s;
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const g = t.getContext('2d', { willReadFrequently: true });
+  g.font = `500 ${CH * s * 1.02}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  DESC = []; let max = 0;
+  for (const ch of CHARS) {
+    g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillText(ch, w / 2, h / 2 + s);
+    const d = g.getImageData(0, 0, w, h).data, v = [0, 0, 0, 0, 0, 0];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[Math.min(2, (y * 3 / h) | 0) * 2 + ((x * 2 / w) | 0)] += d[(y * w + x) * 4 + 3];
+    for (let k = 0; k < 6; k++) { v[k] /= 255 * (w / 2) * (h / 3); max = Math.max(max, v[k]); }
+    DESC.push(v);
+  }
+  for (const v of DESC) for (let k = 0; k < 6; k++) v[k] /= max;
+  cache.fill(-1);
+  const cw = Math.round(CW * DPR), chh = Math.round(CH * DPR);
+  atlas = document.createElement('canvas'); atlas.width = CHARS.length * cw; atlas.height = chh * 2;
+  const a = atlas.getContext('2d');
+  a.font = `500 ${CH * DPR * 1.02}px "IBM Plex Mono", monospace`; a.textAlign = 'center'; a.textBaseline = 'middle';
+  [SILVER, ACC].forEach((c, row) => {
+    a.fillStyle = `rgb(${c})`;
+    [...CHARS].forEach((ch, i) => a.fillText(ch, i * cw + cw / 2, row * chh + chh / 2 + DPR));
+  });
+}
+const SILVER = [228, 233, 240];
+
+/* Pick the glyph whose six regions look most like the six samples. Answers are cached. */
+function matchGlyph(v) {
+  let key = 0;
+  for (let k = 5; k >= 0; k--) key = key * 5 + Math.round(v[k] * 4);
+  if (cache[key] >= 0) return cache[key];
+  let best = 0, bd = 1e9;  // index 0 is the space
+  for (const i of MI) {
+    const d = DESC[i]; let e = 0;
+    for (let k = 0; k < 6; k++) { const q = Math.round(v[k] * 4) / 4 - d[k]; e += q * q; }
+    if (e < bd) { bd = e; best = i; }
+  }
+  return cache[key] = best;
+}
+
+function render() {
+  IMG = M.getImageData(0, 0, MW, MH).data;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (showMask) { ctx.imageSmoothingEnabled = false; ctx.drawImage(mk, 0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = true; return; }
+  const cw = Math.round(CW * DPR), ch = Math.round(CH * DPR), v = [0, 0, 0, 0, 0, 0];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (SKIP && SKIP[r * COLS + c]) continue;
+    let s = 0, a = 0, hi = 0;
+    for (let k = 0; k < 6; k++) {
+      const p = ((r * 3 + (k >> 1)) * MW + c * 2 + (k & 1)) * 4, sr = IMG[p], ag = IMG[p + 1], m = sr > ag ? sr : ag;
+      v[k] = m / 300; s += sr; a += ag; if (m > hi) hi = m;
+    }
+    if (hi < 30) continue;
+    const g = matchGlyph(v); if (!g) continue;
+    ctx.globalAlpha = Math.min(1, 0.3 + (s > a ? s : a) / 1530 * 1.15);
+    ctx.drawImage(atlas, g * cw, a > s * 0.8 ? ch : 0, cw, ch, Math.round(c * CW * DPR), Math.round(r * CH * DPR), cw, ch);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* Draw one glyph straight onto the screen at a cell position (for the small things). */
+function put(chr, cx, cy, alpha, acc) {
+  const g = CI[chr]; if (g === undefined) return;
+  const cw = Math.round(CW * DPR), ch = Math.round(CH * DPR);
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(atlas, g * cw, acc ? ch : 0, cw, ch, Math.round(cx * CW * DPR), Math.round(cy * CH * DPR), cw, ch);
+}
+/* Accent level of the mask under a cell, 0..1 */
+function accentAt(c, r) { if (!IMG) return 0; const p = ((r * 3 + 1) * MW + c * 2) * 4; return IMG[p + 1] / 255; }
+
+/* Bloom: blur a small copy of the frame and add it back on top. */
+function bloom() {
+  B.globalCompositeOperation = 'copy'; B.filter = 'blur(2px)';
+  B.drawImage(cv, 0, 0, bl.width, bl.height);
+  B.filter = 'none';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85;
+  ctx.drawImage(bl, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 0.5; ctx.drawImage(bl, -6 * DPR, -6 * DPR, cv.width + 12 * DPR, cv.height + 12 * DPR);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
+
+/* ================= the code panel: this page's own source ================= */
+const SRC = $('src').textContent.replace(/^\n+/, '').split('\n');
+const pre = $('code'), lineEls = [];
+SRC.forEach((t, i) => { const d = document.createElement('div'); const n = document.createElement('i'); n.textContent = String(i + 1).padStart(3); d.append(n, t || ' '); pre.appendChild(d); lineEls.push(d); });
+let hotWant = null, hotNow = null, hotAt = -1e9, hotLit = [];
+function hot(name) { hotWant = name; hotWant_t = performance.now(); }
+let hotWant_t = 0, tourI = 0;
+function codeTick(now) {
+  if (now - hotAt < 1600) return;
+  let name = hotWant && now - hotWant_t < 2000 ? hotWant : null;
+  if (!name || name === hotNow) { if (now - hotAt < 3600) return; name = FN_TOUR[tourI++ % FN_TOUR.length]; }
+  const s = SRC.findIndex(l => l.includes('function ' + name + '('));
+  if (s < 0) return;
+  let e = s; while (e < SRC.length - 1 && !/^}/.test(SRC[e])) e++;
+  hotLit.forEach(el => el.classList.remove('on'));
+  hotLit = lineEls.slice(s, e + 1); hotLit.forEach(el => el.classList.add('on'));
+  pre.scrollTo({ top: lineEls[s].offsetTop - 8, behavior: 'smooth' });
+  $('fn').textContent = name + '()'; hotNow = name; hotAt = now; hotWant = null;
+}
+
+/* ================= sizing, input, loop ================= */
+function resize() {
+  W = stage.clientWidth; H = Math.max(320, Math.round(W * 0.62));
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  CH = W < 640 ? 7 : 9; CW = W < 640 ? 5 : 6;
+  COLS = Math.floor(W / CW); ROWS = Math.floor(H / CH);
+  cv.style.height = H + 'px'; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  MW = COLS * 2; MH = ROWS * 3; mk.width = MW; mk.height = MH; U = Math.min(MH / 200, MW / 330);
+  bl.width = Math.ceil(cv.width / 4); bl.height = Math.ceil(cv.height / 4);
+  buildAtlas(); init();
+}
+stage.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect();
+  onTap((e.clientX - r.left) / CW * 2, (e.clientY - r.top) / CH * 3);
+  if (paused) setPaused(false);
+});
+function setPaused(p) { paused = p; $('pause').setAttribute('aria-pressed', p); $('pause').textContent = p ? 'Play' : 'Pause'; }
+$('pause').addEventListener('click', () => setPaused(!paused));
+$('mask').addEventListener('change', e => showMask = e.target.checked);
+
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (!paused) {
+    time += dt; update(dt);
+    M.setTransform(1, 0, 0, 1, 0, 0); M.globalCompositeOperation = 'source-over'; M.globalAlpha = 1;
+    M.fillStyle = '#000'; M.fillRect(0, 0, MW, MH);
+    scene(M);
+    render();
+    if (!showMask) { overlay(); bloom(); }
+    codeTick(now);
+  }
+  requestAnimationFrame(frame);
+}
+let lastW = 0;
+new ResizeObserver(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; resize(); } }).observe(stage);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildAtlas(); });
+resize();
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 300; i++) { time += 1 / 60; update(1 / 60); } }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

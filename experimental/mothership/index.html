@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mothership · The Unnatural Arts</title>
+<meta name="description" content="A saucer drops its drones over a sleeping city, one lit window at a time.">
+<link rel="canonical" href="https://unnaturalarts.com/experimental/mothership/">
+<meta property="og:title" content="Mothership · The Unnatural Arts"><meta property="og:description" content="A saucer drops its drones over a sleeping city, one lit window at a time.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://unnaturalarts.com/experimental/mothership/"><meta property="og:image" content="https://unnaturalarts.com/experimental/posters/mothership.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#07080e;--ink-2:#0e1019;--line:#2b2a33;--bone:#f1e8d3;--dim:#aaa392;--faint:#6e6a60;--ua:#d9bd7a;
+--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--body:"EB Garamond","Iowan Old Style",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--bone);font:19px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+header.top{position:sticky;top:0;z-index:10;background:rgba(7,8,14,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.2rem var(--body);letter-spacing:.04em;text-decoration:none;white-space:nowrap;color:var(--ua)}
+.brand img{width:36px;height:36px;display:block}
+nav.main{margin-left:auto;display:flex;gap:22px;overflow-x:auto}nav.main a{text-decoration:none;color:var(--dim);font-size:.95rem;white-space:nowrap}
+nav.main a:hover,nav.main a[aria-current]{color:var(--bone)}
+h1{font:700 clamp(2.4rem,6vw,4rem)/1 var(--display);margin:0}
+.crumb{display:inline-block;margin:44px 0 14px;color:var(--ua);text-decoration:none}
+.hook{font:italic 400 clamp(1.15rem,2.2vw,1.4rem)/1.45 var(--body);color:var(--dim);max-width:52ch;margin:14px 0 0}
+.tag{display:inline-block;color:var(--ua);border:1px solid var(--ua);padding:3px 8px;margin-top:18px}
+.frame{margin:32px 0 0;border:1px solid var(--ua);padding:6px;background:#000}
+.frame iframe{display:block;width:100%;border:0;background:#000}
+.frame.ratio iframe{aspect-ratio:16/9;height:auto}
+.frame.tall iframe{height:min(86vh,900px);min-height:620px}
+.gate[hidden],.frame iframe[hidden]{display:none!important}
+.gate{position:relative;display:block;width:100%;border:0;padding:0;background:#000;cursor:pointer}
+.gate img{display:block;width:100%;height:auto;opacity:.85}
+.gate span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ua);color:var(--ink);padding:12px 22px}
+.under{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:14px 0 0}
+.under a{color:var(--ua);text-decoration:none;border-bottom:1px solid var(--ua);padding-bottom:1px}
+.under .note{color:var(--faint)}
+.about{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px;margin:44px 0 80px}
+.about p{margin:0 0 14px;max-width:62ch}.about .side p{color:var(--dim);font-size:1rem}
+.about .credit{color:var(--faint);font-size:1rem}
+@media(max-width:760px){.about{grid-template-columns:1fr;gap:8px}.frame.tall iframe{min-height:540px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:40px 28px;margin:36px 0 90px}
+.card{display:flex;flex-direction:column;text-decoration:none}
+.card .thumb{display:block;aspect-ratio:16/9;border:1px solid var(--line);overflow:hidden;background:var(--ink-2)}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+a.card:hover .thumb img{transform:scale(1.03)}
+.card .meta{margin:14px 0 6px;color:var(--ua)}.card.soon .meta{color:var(--faint)}
+.card h3{font:700 1.6rem/1.1 var(--display);margin:0 0 8px}.card p{margin:0;color:var(--dim);font-size:1.02rem}
+.lead{max-width:62ch;color:var(--dim);margin:16px 0 0}
+footer.site{border-top:1px solid var(--line);padding:36px 0 64px;color:var(--faint)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/assets/sigil.png" alt="" width="36" height="36">The Unnatural Arts</a>
+  <nav class="main" aria-label="Site">
+    <a href="/#catalogue">Catalogue</a><a href="/#visualizers">Visualizers</a>
+    <a href="/experimental/" aria-current="page">Experimental</a><a href="/#family">The family</a><a href="/#find">Find us</a>
+  </nav></div></header>
+<main><div class="wrap">
+<a class="crumb mono" href="/experimental/">← Experimental and interactive</a>
+<h1>Mothership</h1>
+<p class="hook">A saucer drops its drones over a sleeping city, one lit window at a time.</p>
+<span class="tag mono">LIVE PAGE</span>
+<div class="frame fit" data-moreno-ignore><iframe id="piece" data-src="/experimental/mothership/play/?embed=1" title="Mothership" allow="fullscreen; camera; autoplay" allowfullscreen data-fit="1"></iframe></div>
+<div class="under mono"><a href="/experimental/mothership/play/" target="_blank" rel="noopener">Open full screen ↗</a></div>
+<div class="about"><div><p>Each drone is one character. Each one visits a window, lights it, and leaves it mapped. The hull, the dome and the pilot are all text, matched glyph by glyph to the shape. Tick &quot;Show the mask&quot; to see the shape the code is filling. AI-made.</p><p class="credit">Directed by Ian Moreno. Drawn in code by Claude, an AI.</p></div>
+<div class="side"></div></div>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('piece'); if(!f) return;
+  var g=document.getElementById('gate');
+  function go(){ if(g) g.hidden=true; f.hidden=false; f.src=f.dataset.src; }
+  if(g && (matchMedia('(max-width:700px)').matches || matchMedia('(pointer:coarse)').matches)){ f.hidden=true; g.hidden=false; g.onclick=go; } else go();
+  if(f.dataset.fit==='1'){
+    var fit=function(){ try{ var d=f.contentDocument; if(d&&d.documentElement){ f.style.height=Math.max(320,d.documentElement.scrollHeight)+'px'; } }catch(e){} };
+    f.addEventListener('load',function(){ fit(); try{ new ResizeObserver(fit).observe(f.contentDocument.documentElement); }catch(e){ setInterval(fit,1500); } });
+    addEventListener('resize',fit);
+  }
+})();
+</script></main>
+<footer class="site"><div class="wrap mono">The Unnatural Arts · An Ian Moreno Publication · Elephant Island Music</div></footer>
+
+</body>
+</html>
