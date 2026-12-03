@@ -8,8 +8,17 @@
 <meta property="og:title" content="The Unnatural Arts">
 <meta property="og:description" content="Celebrating the beautifully artificial. Every release in one catalogue.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://rezurx.github.io/unnatural-arts/assets/banner.webp">
+<link rel="canonical" href="https://unnaturalarts.com/">
+<meta property="og:url" content="https://unnaturalarts.com/">
+<meta property="og:site_name" content="The Unnatural Arts">
+<meta property="og:image" content="https://unnaturalarts.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Unnatural Arts. An Ian Moreno Publication. Celebrating the beautifully artificial.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Unnatural Arts">
+<meta name="twitter:description" content="Celebrating the beautifully artificial. Every release in one catalogue.">
+<meta name="twitter:image" content="https://unnaturalarts.com/assets/og-image.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +65,7 @@ nav.main a:hover{color:var(--bone)}
 .btn.solid:hover{background:var(--bone);color:var(--ink)}
 
 /* sections */
+section[hidden]{display:none}
 section{padding:72px 0;border-bottom:1px solid var(--line);scroll-margin-top:60px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:28px}
 .sec-head h2,.card h3,.act-card h3,.step h3,.find b,.term b,.brand{font-family:var(--display)}
@@ -126,6 +136,12 @@ section{padding:72px 0;border-bottom:1px solid var(--line);scroll-margin-top:60p
 .find b{display:block;font-size:1.3rem;font-weight:700;margin-top:4px}
 .find span.d{color:var(--dim);font-size:.95rem}
 
+.album-banner{display:block;text-decoration:none;background:var(--ink-2);border-bottom:1px solid var(--line);color:var(--bone);text-align:center;padding:11px 16px;font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+.album-banner[hidden]{display:none}
+.album-banner b{color:var(--zl);font-weight:500}
+.album-banner .go{border-bottom:1px solid var(--zl);padding-bottom:1px;white-space:nowrap}
+.album-banner:hover .go,.album-banner:focus-visible .go{color:var(--zl)}
+.sec-lead{max-width:62ch;color:var(--dim);margin:-8px 0 28px}
 footer{padding:36px 0 64px;color:var(--faint)}
 footer p{margin:0 0 8px;max-width:70ch}
 @media (max-width:640px){
@@ -145,6 +161,7 @@ footer p{margin:0 0 8px;max-width:70ch}
     <a class="brand" href="#top"><img src="assets/sigil.png" alt="">The Unnatural Arts</a>
     <nav class="main" aria-label="Sections">
       <a href="#catalogue">Catalogue</a>
+      <a href="#visualizers" id="nav-sv" hidden>Visualizers</a>
       <a href="#family">The family</a>
       <a href="#made">How it's made</a>
       <a href="#find">Find us</a>
@@ -153,6 +170,7 @@ footer p{margin:0 0 8px;max-width:70ch}
 </header>
 
 <main id="top">
+  <a class="album-banner" id="album-banner" hidden target="_blank" rel="noopener"></a>
   <div class="hero">
     <picture>
       <source media="(min-width:800px)" srcset="assets/banner-wide.webp" width="2560" height="520">
@@ -174,11 +192,22 @@ footer p{margin:0 0 8px;max-width:70ch}
     <div class="wrap">
       <div class="sec-head">
         <h2>The catalogue</h2>
-        <span class="mono">Newest first · UA = catalogue number</span>
+        <span class="mono">Newest first · UA = catalogue number · Visualizers have their own shelf</span>
       </div>
       <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"></div>
       <div class="grid" id="grid"></div>
       <noscript><p>The catalogue needs JavaScript to display. Everything is also on Substack.</p></noscript>
+    </div>
+  </section>
+
+  <section id="visualizers" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Special Visualizers</h2>
+        <span class="mono">No footage · No generated images</span>
+      </div>
+      <p class="sec-lead">A different way to hear a song. One idea per song, taken from what the song is about, drawn by code with everything on screen measured from the sound. No two look alike.</p>
+      <div class="grid" id="svgrid"></div>
     </div>
   </section>
 
@@ -276,6 +305,11 @@ footer p{margin:0 0 8px;max-width:70ch}
    EDIT HERE. Everything on the page is driven by these two blocks.
    ============================================================ */
 
+/* The album banner at the top of the page. Shows "Out in N days" before the date, "Out now" after it,
+   and disappears on hideAfter. Set url to "" to hide it at any time. */
+const ALBUM = { title: "Model Collapse", act: "Zeroth Law", date: "2026-12-04", hideAfter: "2027-01-04",
+                url: "https://distrokid.com/hyperfollow/zerothlaw/model-collapse" };
+
 const LINKS = {
   substack:  "https://unnaturalarts.substack.com/",
   youtube:   "https://www.youtube.com/@TheUnnaturalArts",
@@ -338,15 +372,15 @@ const RELEASES = [
   { act:"ch", title:"Unblock Me for Christmas", kind:"Stop-motion Christmas special", time:"3:34", youtube:"q5kebS41-bU", substack:"", img:"unblock", soon:"", presave:"https://distrokid.com/hyperfollow/chrissieno7/unblock-me-for-christmas",
     spotify:"https://open.spotify.com/album/0PJuO4NH2Tbc2afUXP8PG1", apple:"https://music.apple.com/us/album/unblock-me-for-christmas-single/6835265287",
     pitch:"All she wants for Christmas is one small thing. With special guests Zeroth Law and Wren Nightingale. It's not desperate. It's festive." },
-  { act:"ua", title:"Special Visualizer 00: Worth the Fear", kind:"Code-drawn visualizer", time:"3:31", youtube:"TbT1haikHEA", substack:"", img:"", soon:"",
+  { act:"ua", title:"Special Visualizer 00: Worth the Fear", series:"sv", kind:"Code-drawn visualizer", time:"3:31", youtube:"TbT1haikHEA", substack:"", img:"", soon:"",
     pitch:"Being brave was never about not being afraid. No words and no pictures: every line and light on screen is the music itself, drawn from the sound." },
   { act:"zl", title:"Elevator Music for the End of the World", kind:"Lounge jazz wildcard", time:"4:47", youtube:"EjEXOhwsSaI", substack:"", img:"", soon:"",
     pitch:"The Master Control Program has reassigned the band to lounge jazz, to keep the humans calm and distracted while the ballroom floods. Mule owns one tie." },
-  { act:"zl", title:"Special Visualizer 01: This Is Model Collapse", kind:"Code-drawn visualizer", time:"4:11", youtube:"zF7e8y_7i-M", substack:"", img:"", soon:"",
+  { act:"zl", title:"Special Visualizer 01: This Is Model Collapse", series:"sv", kind:"Code-drawn visualizer", time:"4:11", youtube:"zF7e8y_7i-M", substack:"", img:"", soon:"",
     pitch:"No footage and no generated images. Code drew every line from the song's own sound, in a picture fed its own frames until it rots. One pine survives until the last hit." },
   { act:"zl", title:"Slop the Halls", kind:"Christmas song", time:"4:23", youtube:"7SJYua7Bg0Q", substack:"", img:"", soon:"",
     pitch:"Somebody found the camera the morning after the band's Christmas party. Nobody remembers the party. Check the date on every photo." },
-  { act:"zl", title:"Special Visualizer 02: A Thousand Stolen Throats", kind:"Code-drawn visualizer", time:"4:33", youtube:"F6s0qbU5DNQ", substack:"", img:"", soon:"",
+  { act:"zl", title:"Special Visualizer 02: A Thousand Stolen Throats", series:"sv", kind:"Code-drawn visualizer", time:"4:33", youtube:"F6s0qbU5DNQ", substack:"", img:"", soon:"",
     pitch:"One voice, drawn as the thousand threads it was made from. No footage and no generated images. One thread lifts out of the cord, and it is yours, until the ruling comes in." },
   { act:"ua", title:"Made of Characters", kind:"ASCII pop concert", time:"2:12", youtube:"AUwgtMIx8QI", substack:"", img:"", soon:"",
     pitch:"Every frame is plain text. One page of code builds a stage, a dancer and a moving camera, then picks a character for each cell by its shape. Claudia is an open character by anabology." }
@@ -397,13 +431,19 @@ function card(r){
   </article>`;
 }
 
+const mainItems = items.filter(r => r.series !== "sv"), svItems = items.filter(r => r.series === "sv");
 const grid = document.getElementById("grid");
-grid.innerHTML = items.map(card).join("");
+grid.innerHTML = mainItems.map(card).join("");
+if (svItems.length) {
+  document.getElementById("svgrid").innerHTML = svItems.map(card).join("");
+  document.getElementById("visualizers").hidden = false;
+  document.getElementById("nav-sv").hidden = false;
+}
 
 const filters = document.getElementById("filters");
 const chips = [["all", "Everything"], ...Object.entries(ACTS).map(([k, v]) => [k, v.name])];
 filters.innerHTML = chips.map(([k, label]) => {
-  const count = k === "all" ? items.length : items.filter(r => r.act === k).length;
+  const count = k === "all" ? mainItems.length : mainItems.filter(r => r.act === k).length;
   if (!count) return "";
   return `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === "all"}">${esc(label)} · ${count}</button>`;
 }).join("");
@@ -416,6 +456,19 @@ filters.addEventListener("click", e => {
 const released = items.filter(r => !r.soon).length;
 document.getElementById("stats").innerHTML =
   `<span>${released} releases</span><span>${Object.keys(ACTS).length} acts</span><span>1 human</span>`;
+
+(function () {
+  const b = document.getElementById("album-banner"); if (!b || !ALBUM.url) return;
+  const day = str => { const [y, m, d] = str.split("-").map(Number); return new Date(y, m - 1, d); };
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (today >= day(ALBUM.hideAfter)) return;
+  const left = Math.round((day(ALBUM.date) - today) / 86400000);
+  const when = day(ALBUM.date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const status = left > 1 ? `Out in ${left} days · ${when}` : left === 1 ? `Out tomorrow · ${when}` : left === 0 ? "Out today" : "Out now";
+  b.innerHTML = `${esc(ALBUM.act)} · <b>${esc(ALBUM.title)}</b> · ${status} · <span class="go">${left > 0 ? "Pre-save" : "Listen"} →</span>`;
+  b.href = ALBUM.url; b.hidden = false;
+  b.dataset.morenoSign = `${ALBUM.title.toUpperCase()} · ${left > 0 ? "OUT " + when.toUpperCase() : "OUT NOW"}`;
+})();
 
 document.getElementById("cta-substack").href = LINKS.substack;
 document.getElementById("cta-youtube").href = LINKS.youtube;
