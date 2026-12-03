@@ -47,6 +47,7 @@ header.top .wrap{display:flex;align-items:center;gap:24px;height:60px}
 nav.main{margin-left:auto;display:flex;gap:22px;overflow-x:auto}
 nav.main a{text-decoration:none;color:var(--dim);font-size:.95rem;white-space:nowrap}
 nav.main a:hover{color:var(--bone)}
+@media (max-width:700px){header.top{position:static}header.top .wrap{height:auto;flex-wrap:wrap;padding-top:12px;padding-bottom:10px;row-gap:8px}nav.main{margin-left:0;width:100%;flex-wrap:wrap;overflow:visible;gap:6px 18px}}
 
 /* hero */
 .hero{border-bottom:1px solid var(--line)}
