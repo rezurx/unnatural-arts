@@ -11,6 +11,8 @@
  *   data-hat="auto|on|off"   winter hat (auto = December only)
  *   data-newest=".card"      selector for the page's newest item; he greets it (see below)
  *   data-filters=".chip"     selector for the page's filter buttons; he walks over to the results
+ * Sign: if the page has an element with a non-empty data-moreno-sign attribute, he sometimes holds that
+ * text up on a little sign. Footer: the first time the footer scrolls into view he hops on and waves.
  * Greeting: the first time the newest item (first visible match of data-newest, default .card) is on
  * screen, if this visitor has not seen it yet (remembered in localStorage), he walks to its heading and
  * traces its links with drones. MorenoWalker.act('greet') does it on demand.
@@ -213,6 +215,7 @@ function platOf(el) { const r = el.getBoundingClientRect(); return { el, top: r.
 function stepLegs(dt) {
   const gy = C.plat.top;
   for (const l of C.legs) {
+    if (C.mode === 'wave' && l === C.legs[3]) continue;     // that leg is busy waving
     const home = onPlat(C.x + l.o * (52 + 8 * C.crouch) * u + C.dir * Math.min(1, C.speed / (18 * u)) * 14 * u);
     if (l.st < 0) {
       if ((Math.abs(l.fx - home) > 15 * u || Math.abs(l.fy - gy) > 2) && !C.legs.some(o => o.st >= 0 && o.grp !== l.grp)) {
@@ -250,16 +253,32 @@ function think(now, force) {
   const imgs = plats.filter(el => /^(IMG|FIGURE|PICTURE)$/.test(el.tagName) || el.getAttribute('role') === 'img');
   const text = C.plat.el && TEXTY.test(C.plat.el.tagName);
   const choices = [['walk', 3], ['hop', plats.length ? 3.5 : 0], ['scan', 1.6], ['grab', !C.carry && text && !REDUCE ? 2.5 : 0],
-    ['peek', !C.carry && imgs.length ? 1.4 : 0], ['nap', !C.carry ? (idleFor() > 60000 ? 8 : 0.5) : 0]];
+    ['peek', !C.carry && imgs.length ? 1.4 : 0], ['nap', !C.carry ? (idleFor() > 60000 ? 8 : 0.5) : 0], ['sign', !C.carry && signText() ? 1 : 0]];
   let r = rnd() * choices.reduce((a, c) => a + c[1], 0), choice = 'walk';
   for (const [k, w] of choices) { if ((r -= w) < 0) { choice = k; break; } }
   if (force && choices.some(c => c[0] === force && c[1] > 0)) choice = force;
   if (choice === 'walk') { C.target = onPlat(C.x + (rnd() - 0.5) * 360 * u); C.mode = 'walk'; C.next = 3 + rnd() * 3; }
   else if (choice === 'hop') { const el = pick(plats), p = platOf(el); hopTo(p, clamp(p.left + rnd() * (p.right - p.left), p.left + 20 * u, p.right - 20 * u)); C.next = 2 + rnd() * 3; }
   else if (choice === 'scan') { scanLinks(); C.next = 5; }
+  else if (choice === 'sign') { C.mode = 'sign'; C.modeT = 0; C.next = 6.5; }
   else if (choice === 'grab') { if (!grabWord()) C.next = 1; }
   else if (choice === 'peek') { const el = pick(imgs), p = platOf(el); hopTo(p, (p.left + p.right) / 2); C.after = 'peek'; C.next = 7; }
   else if (choice === 'nap') { const f = document.querySelector('footer'); const p = f && !f.closest('[data-moreno-ignore]') && f.getBoundingClientRect().top < H - 30 ? platOf(f) : FLOOR; hopTo(p, clamp(W * (0.2 + rnd() * 0.6), p.left + 30 * u, p.right - 30 * u)); C.after = 'nap'; C.next = 11; }
+}
+
+function signText() { const b = document.querySelector('[data-moreno-sign]'); return b && !b.hidden ? (b.dataset.morenoSign || '') : ''; }
+
+/* Footer: wave once when the visitor reaches the bottom. */
+let waved = false;
+function wave(force) {
+  if ((waved && !force) || C.leaving || C.mode === 'hop' || C.mode === 'scan' || C.carry) return false;
+  const f = document.querySelector('footer'); if (!f || f.closest('[data-moreno-ignore]')) return false;
+  const r = f.getBoundingClientRect();
+  if (r.top < 70 * u || r.top > H - (force ? 30 : 90) * u || r.width < 70) return false;
+  waved = true;
+  if (C.mode === 'nap' || C.mode === 'peek') { C.mode = 'walk'; C.clip = null; }
+  const p = platOf(f); hopTo(p, clamp(p.left + (p.right - p.left) * 0.28, p.left + 20 * u, p.right - 20 * u)); C.after = 'wave';
+  return true;
 }
 
 /* Greeting: say hello to the newest item once per visitor. */
@@ -431,8 +450,10 @@ function update(dt, t) {
     else hopTo(FLOOR, clamp(C.x, 40 * u, W - 40 * u));
   }
   C.modeT += dt;
-  if (!greeted && t - (checkGreet.at || 0) > 500) { checkGreet.at = t; checkGreet(); }
+  if ((!greeted || !waved) && t - (checkGreet.at || 0) > 500) { checkGreet.at = t; if (!greeted) checkGreet(); if (!waved && !REDUCE) wave(false); }
   if (!C.leaving) { C.next -= dt; if (C.next <= 0 && C.mode !== 'hop' && C.mode !== 'scan') think(t); }
+  if (C.mode === 'sign' && C.modeT > 5.5) { C.mode = 'walk'; C.next = 1.2; }
+  if (C.mode === 'wave' && C.modeT > 3.2) { C.mode = 'walk'; C.next = 1.5; }
   if (C.mode === 'scan' && !C.drones.length && C.modeT > 1) { C.mode = 'walk'; C.next = Math.min(C.next, 1.5); }
 
   // goals by mode
@@ -460,12 +481,12 @@ function update(dt, t) {
     if (h.t >= 1) { landHop(); if (C.after) {
       const a = C.after; C.after = null;
       if (a === 'greet') { scanLinks(C.greetEl); C.greetEl = null; C.next = 6; }
-      else { C.mode = a; C.modeT = 0; if (a === 'peek') C.clip = C.plat; }
+      else { C.mode = a; C.modeT = 0; if (a === 'peek') C.clip = C.plat; if (a === 'wave') C.next = 4.5; }
     } }
   } else {
     const d = C.target - C.x;
     if (Math.abs(d) > 3 * u) C.dir = Math.sign(d);
-    const goal = Math.abs(d) < 3 * u || C.mode === 'nap' || C.mode === 'peek' ? 0 : Math.min((C.leaving ? 70 : 40) * u, Math.abs(d) * 0.8 + 6 * u);
+    const goal = Math.abs(d) < 3 * u || C.mode === 'nap' || C.mode === 'peek' || C.mode === 'wave' ? 0 : Math.min((C.leaving ? 70 : 40) * u, Math.abs(d) * 0.8 + 6 * u);
     C.speed = lerp(C.speed, goal, 1 - Math.exp(-dt * 3));
     C.x += C.dir * C.speed * dt;
     if (C.mode === 'peek') {
@@ -473,6 +494,11 @@ function update(dt, t) {
       C.legs.forEach((l, i) => { const g = inner.includes(i); l.st = -1; l.fx = lerp(l.fx, C.x + l.o * (g ? 80 : 40) * u, 0.2); l.fy = lerp(l.fy, g ? C.plat.top : C.y + 40 * u, 0.2); });
       if (C.modeT > 4.5) C.legs.forEach(l => { l.fy = Math.min(l.fy, C.plat.top); });
     } else stepLegs(dt);
+    if (C.mode === 'wave') {
+      const l = C.legs[3]; l.st = -1;
+      l.fx = lerp(l.fx, C.x + C.dir * 58 * u + Math.sin(C.modeT * 9) * 16 * u, 0.25);
+      l.fy = lerp(l.fy, C.y - 72 * u + Math.sin(C.modeT * 9 + 1) * 6 * u, 0.25);
+    }
     const lift = C.legs.reduce((a, l) => a + (l.st >= 0 ? 1 : 0), 0);
     const base = C.plat.top - (40 - 12 * C.crouch) * u, sunk = C.plat.top + 55 * u;
     C.y = lerp(C.y, lerp(base, sunk, C.sink) - lift * 0.8 * u + Math.sin(now_ * 1.7) * 0.8 * u - (C.act === 'ch' ? Math.abs(Math.sin(now_ * 6.2)) * 9 * u * C.groove : 0), 1 - Math.exp(-dt * 8));
@@ -578,6 +604,17 @@ function drawExtras() {
     ctx.moveTo(L, T + a); ctx.lineTo(L, T); ctx.lineTo(L + a, T); ctx.moveTo(R - a, T); ctx.lineTo(R, T); ctx.lineTo(R, T + a);
     ctx.moveTo(R, B - a); ctx.lineTo(R, B); ctx.lineTo(R - a, B); ctx.moveTo(L + a, B); ctx.lineTo(L, B); ctx.lineTo(L, B - a);
     ctx.stroke();
+  }
+  if (C.mode === 'sign' && signText()) {
+    const txt = signText(), h = headPose(), top = h.y - (HAT ? 98 : 52) * h.s;
+    ctx.font = `600 ${11 * u}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(txt).width + 18 * u, hh = 20 * u, x = clamp(h.x, w / 2 + 6, W - w / 2 - 6), y = top - 30 * u + Math.sin(now_ * 2) * 2;
+    ctx.globalAlpha = clamp(Math.min(C.modeT / 0.4, (5.5 - C.modeT) / 0.4), 0, 1) * 0.95;
+    ctx.strokeStyle = acc; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(h.x, y + hh / 2); ctx.lineTo(h.x, top + 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(8,9,12,.9)'; ctx.fillRect(x - w / 2, y - hh / 2, w, hh);
+    ctx.strokeRect(x - w / 2 + 0.5, y - hh / 2 + 0.5, w - 1, hh - 1);
+    ctx.fillStyle = acc; ctx.fillText(txt, x, y + 1);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1;
   }
   if (C.carry) {
     const c = C.carry, h = headPose(), s = c.span;
@@ -699,7 +736,7 @@ window.MorenoWalker = {
   stop: destroy,
   accent() { return ACC && ACC.slice(); },
   state() { return { act: C.act, groove: C.groove, mode: C.mode, idle: idleFor() }; },   // for testing   // the colour he is using right now
-  act(name) { if (!ON || REDUCE || C.mode === 'hop' || C.leaving) return; if (name === 'greet') greet(true); else think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
+  act(name) { if (!ON || REDUCE || C.mode === 'hop' || C.leaving) return; if (name === 'greet') greet(true); else if (name === 'wave') wave(true); else think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
 };
 let gone = false; try { gone = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
 const boot = () => { if (!gone) setTimeout(start, (REDUCE ? 0 : +opt('delay', 4)) * 1000); };
