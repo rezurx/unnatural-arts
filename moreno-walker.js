@@ -10,6 +10,7 @@
  *   data-theme="dark|light"  colours; guessed from the page if left out
  *   data-hat="auto|on|off"   winter hat (auto = December only)
  *   data-newest=".card"      selector for the page's newest item; he greets it (see below)
+ *   data-filters=".chip"     selector for the page's filter buttons; he walks over to the results
  * Greeting: the first time the newest item (first visible match of data-newest, default .card) is on
  * screen, if this visitor has not seen it yet (remembered in localStorage), he walks to its heading and
  * traces its links with drones. MorenoWalker.act('greet') does it on demand.
@@ -249,7 +250,7 @@ function think(now, force) {
   const imgs = plats.filter(el => /^(IMG|FIGURE|PICTURE)$/.test(el.tagName) || el.getAttribute('role') === 'img');
   const text = C.plat.el && TEXTY.test(C.plat.el.tagName);
   const choices = [['walk', 3], ['hop', plats.length ? 3.5 : 0], ['scan', 1.6], ['grab', !C.carry && text && !REDUCE ? 2.5 : 0],
-    ['peek', !C.carry && imgs.length ? 1.4 : 0], ['nap', !C.carry ? 0.5 : 0]];
+    ['peek', !C.carry && imgs.length ? 1.4 : 0], ['nap', !C.carry ? (idleFor() > 60000 ? 8 : 0.5) : 0]];
   let r = rnd() * choices.reduce((a, c) => a + c[1], 0), choice = 'walk';
   for (const [k, w] of choices) { if ((r -= w) < 0) { choice = k; break; } }
   if (force && choices.some(c => c[0] === force && c[1] > 0)) choice = force;
@@ -273,6 +274,14 @@ function greetSpot(el) {          // the item's heading if it is on screen, else
   return r.top > 70 * u && r.top < H - 24 && r.width >= 70 && r.right > 20 && r.left < W - 20 ? t : null;
 }
 let greeted = false;
+let lastActive = 0, idleTimerSet = false;
+const idleFor = () => performance.now() - lastActive;
+function active() { lastActive = performance.now(); }
+function onDocClick(e) {         // a visitor filtered the catalogue: go and look at what is left
+  if (!ON || C.leaving || REDUCE || !e.target.closest || !e.target.closest(opt('filters', '.chip'))) return;
+  clearTimeout(onDocClick.t);
+  onDocClick.t = setTimeout(() => { if (ON && !C.leaving) { if (!greet(true)) C.next = Math.min(C.next, 0.5); } }, 800);
+}
 function greet(force) {
   if (C.leaving || C.mode === 'hop' || C.mode === 'scan' || C.carry) return false;
   const card = newestItem(); if (!card) return false;
@@ -653,6 +662,9 @@ function start() {
   b.style.cssText = `margin-top:6px;font:inherit;letter-spacing:.08em;text-transform:uppercase;background:rgb(${ACC});color:#111;border:0;border-radius:3px;padding:5px 10px;cursor:pointer;`;
   b.addEventListener('click', sendHome); pill.appendChild(b);
   document.body.append(cv, hit, pill);
+  lastActive = performance.now();
+  for (const ev of ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart']) addEventListener(ev, active, { passive: true });
+  document.addEventListener('click', onDocClick, true);
   addEventListener('resize', resize); addEventListener('keydown', onKey); addEventListener('pagehide', cleanup);
   document.addEventListener('visibilitychange', onVis);
   resize();
@@ -673,6 +685,8 @@ function cleanup() { restoreWord(); for (const el of [...tilted.keys()]) untilt(
 function destroy() {
   if (!ON) return;
   ON = false; cancelAnimationFrame(raf); cleanup();
+  for (const ev of ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart']) removeEventListener(ev, active);
+  document.removeEventListener('click', onDocClick, true); clearTimeout(onDocClick.t);
   removeEventListener('resize', resize); removeEventListener('keydown', onKey); removeEventListener('pagehide', cleanup);
   document.removeEventListener('visibilitychange', onVis);
   cv.remove(); hit.remove(); pill.remove();
@@ -684,7 +698,7 @@ window.MorenoWalker = {
   dismiss() { if (ON) sendHome(); },
   stop: destroy,
   accent() { return ACC && ACC.slice(); },
-  state() { return { act: C.act, groove: C.groove, mode: C.mode }; },   // for testing   // the colour he is using right now
+  state() { return { act: C.act, groove: C.groove, mode: C.mode, idle: idleFor() }; },   // for testing   // the colour he is using right now
   act(name) { if (!ON || REDUCE || C.mode === 'hop' || C.leaving) return; if (name === 'greet') greet(true); else think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
 };
 let gone = false; try { gone = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
