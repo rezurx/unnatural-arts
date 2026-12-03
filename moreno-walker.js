@@ -30,7 +30,7 @@ const TEXTY = /^(H1|H2|H3|H4|P|LI|BLOCKQUOTE)$/;
 const Z = 2147483000;
 
 let ON = false, cv, ctx, hit, pill, mk, M, W = 0, H = 0, DPR = 1, S = 1, u = 1, CW = 4, CH = 6, PAD = 3;
-let BODY, ACC, GLOW;
+let BODY, ACC, GLOW, ACC0;
 
 /* ---------------- colours: sage body, antique gold accent ---------------- */
 function pickColours() {
@@ -42,6 +42,25 @@ function pickColours() {
   }
   if (theme === 'light') { BODY = [78, 92, 76]; ACC = [150, 110, 30]; GLOW = 0; }
   else { BODY = [182, 192, 166]; ACC = [222, 196, 128]; GLOW = 1; }
+  ACC0 = ACC.slice();
+}
+/* His gold accent takes on the colour of the card he stands on (any element with data-act and a --act colour). */
+let colourCtx = null;
+function parseColour(str) {
+  if (!str || !(str = str.trim())) return null;
+  colourCtx = colourCtx || document.createElement('canvas').getContext('2d');
+  colourCtx.fillStyle = '#000'; colourCtx.fillStyle = str;
+  const v = colourCtx.fillStyle, m = v.match(/^#([0-9a-f]{6})$/i);
+  if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  const n = v.match(/[\d.]+/g); return n && n.length >= 3 ? n.slice(0, 3).map(Number) : null;
+}
+function accentFor(el) {
+  const card = el && el.closest ? el.closest('[data-act]') : null;
+  let c = card ? parseColour(getComputedStyle(card).getPropertyValue('--act')) : null;
+  if (!c) c = ACC0;
+  if (ACC && c[0] === ACC[0] && c[1] === ACC[1] && c[2] === ACC[2]) return;
+  ACC = c; if (atlas) buildAtlas();
+  if (pill) pill.style.borderColor = `rgb(${ACC})`;
 }
 
 /* ---------------- glyph atlas: every glyph measured as a 2x3 grid of ink ---------------- */
@@ -204,6 +223,7 @@ function hopTo(plat, x) {
 function landHop() {
   const h = C.hop; C.plat = h.plat; C.hop = null; C.mode = 'walk'; C.target = C.x;
   for (const l of C.legs) { l.fx = onPlat(C.x + l.o * 46 * u); l.fy = C.plat.top; l.st = -1; }
+  accentFor(C.plat.el);
   if (C.plat.el && !C.carry && rnd() < 0.35) tilt(C.plat.el, C.x < (C.plat.left + C.plat.right) / 2 ? -1 : 1);
 }
 
@@ -586,6 +606,7 @@ window.MorenoWalker = {
   summon() { try { sessionStorage.removeItem(KEY); } catch (e) {} start(); },
   dismiss() { if (ON) sendHome(); },
   stop: destroy,
+  accent() { return ACC && ACC.slice(); },   // the colour he is using right now
   act(name) { if (ON && !REDUCE && C.mode !== 'hop' && !C.leaving) think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
 };
 let gone = false; try { gone = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
