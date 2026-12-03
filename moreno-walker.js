@@ -8,6 +8,11 @@
  *   data-delay="4"           seconds before it walks in
  *   data-platforms="h1,h2"   extra CSS selectors it may stand on
  *   data-theme="dark|light"  colours; guessed from the page if left out
+ *   data-hat="auto|on|off"   winter hat (auto = December only)
+ *   data-newest=".card"      selector for the page's newest item; he greets it (see below)
+ * Greeting: the first time the newest item (first visible match of data-newest, default .card) is on
+ * screen, if this visitor has not seen it yet (remembered in localStorage), he walks to its heading and
+ * traces its links with drones. MorenoWalker.act('greet') does it on demand.
  * Any element with data-moreno-ignore (and everything inside it) is left alone.
  * Visitors send it home with a click on it, or the Escape key; it stays away for the
  * rest of that browser session. window.MorenoWalker.summon() brings it back, and
@@ -255,6 +260,36 @@ function think(now, force) {
   else if (choice === 'nap') { const f = document.querySelector('footer'); const p = f && !f.closest('[data-moreno-ignore]') && f.getBoundingClientRect().top < H - 30 ? platOf(f) : FLOOR; hopTo(p, clamp(W * (0.2 + rnd() * 0.6), p.left + 30 * u, p.right - 30 * u)); C.after = 'nap'; C.next = 11; }
 }
 
+/* Greeting: say hello to the newest item once per visitor. */
+const SEEN_KEY = 'moreno-walker-seen';
+function newestItem() {
+  const sel = opt('newest', '.card');
+  return [...document.querySelectorAll(sel)].find(el => !el.closest('[data-moreno-ignore]') && el.getClientRects().length) || null;
+}
+function itemId(el) { const h = el.querySelector('h1,h2,h3,h4'); return ((h ? h.textContent : el.textContent) || '').trim().slice(0, 80); }
+function greetSpot(el) {          // the item's heading if it is on screen, else null
+  const t = el.querySelector('h1,h2,h3,h4') || el, r = t.getBoundingClientRect();
+  return r.top > 70 * u && r.top < H - 24 && r.width >= 70 && r.right > 20 && r.left < W - 20 ? t : null;
+}
+let greeted = false;
+function greet(force) {
+  if (C.leaving || C.mode === 'hop' || C.mode === 'scan' || C.carry) return false;
+  const card = newestItem(); if (!card) return false;
+  const spot = greetSpot(card); if (!spot) return false;
+  C.greetEl = card; C.after = 'greet';
+  if (C.mode === 'nap' || C.mode === 'peek') { C.mode = 'walk'; C.clip = null; }
+  hopTo(platOf(spot), clamp(spot.getBoundingClientRect().left + 40 * u, spot.getBoundingClientRect().left + 10 * u, spot.getBoundingClientRect().right - 10 * u));
+  return true;
+}
+function checkGreet() {
+  if (greeted || REDUCE) return;
+  const card = newestItem(); if (!card) return;
+  let seen = null; try { seen = localStorage.getItem(SEEN_KEY); } catch (e) {}
+  const id = itemId(card);
+  if (seen === id) { greeted = true; return; }       // this visitor has seen it already
+  if (greet()) { greeted = true; try { localStorage.setItem(SEEN_KEY, id); } catch (e) {} }
+}
+
 /* Lean on the element it lands on: a small tilt that springs back. */
 const tilted = new Map();
 function tilt(el, side) {
@@ -310,8 +345,8 @@ function restoreWord() {
 }
 
 /* Drones: the port opens, each drone visits a link, traces a box round it, and comes home. */
-function scanLinks() {
-  const links = [...document.querySelectorAll('a[href],button')].filter(a => {
+function scanLinks(root) {
+  const links = [...(root || document).querySelectorAll('a[href],button')].filter(a => {
     if (a.closest('[data-moreno-ignore]') || a === pill) return false;
     const r = a.getBoundingClientRect(); return r.width > 8 && r.top > 0 && r.bottom < H && r.left > 0 && r.right < W;
   }).slice(0, 14);
@@ -372,6 +407,7 @@ function update(dt, t) {
     else hopTo(FLOOR, clamp(C.x, 40 * u, W - 40 * u));
   }
   C.modeT += dt;
+  if (!greeted && t - (checkGreet.at || 0) > 500) { checkGreet.at = t; checkGreet(); }
   if (!C.leaving) { C.next -= dt; if (C.next <= 0 && C.mode !== 'hop' && C.mode !== 'scan') think(t); }
   if (C.mode === 'scan' && !C.drones.length && C.modeT > 1) { C.mode = 'walk'; C.next = Math.min(C.next, 1.5); }
 
@@ -394,7 +430,11 @@ function update(dt, t) {
     if (h.plat.el) { const r = h.plat.el.getBoundingClientRect(); h.plat.top = r.top; h.plat.left = r.left; h.plat.right = r.right; }
     C.x = lerp(h.x0, h.x1, smooth(e)); C.y = gy - 40 * u - Math.sin(Math.PI * e) * (70 * u + Math.abs(h.x1 - h.x0) * 0.15);
     for (const l of C.legs) { l.fx = lerp(l.fx, C.x + l.o * 24 * u, 0.3); l.fy = lerp(l.fy, C.y + 34 * u, 0.3); }
-    if (h.t >= 1) { landHop(); if (C.after) { C.mode = C.after; C.modeT = 0; C.after = null; if (C.mode === 'peek') C.clip = C.plat; } }
+    if (h.t >= 1) { landHop(); if (C.after) {
+      const a = C.after; C.after = null;
+      if (a === 'greet') { scanLinks(C.greetEl); C.greetEl = null; C.next = 6; }
+      else { C.mode = a; C.modeT = 0; if (a === 'peek') C.clip = C.plat; }
+    } }
   } else {
     const d = C.target - C.x;
     if (Math.abs(d) > 3 * u) C.dir = Math.sign(d);
@@ -616,7 +656,7 @@ window.MorenoWalker = {
   dismiss() { if (ON) sendHome(); },
   stop: destroy,
   accent() { return ACC && ACC.slice(); },   // the colour he is using right now
-  act(name) { if (ON && !REDUCE && C.mode !== 'hop' && !C.leaving) think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
+  act(name) { if (!ON || REDUCE || C.mode === 'hop' || C.leaving) return; if (name === 'greet') greet(true); else think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
 };
 let gone = false; try { gone = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
 const boot = () => { if (!gone) setTimeout(start, (REDUCE ? 0 : +opt('delay', 4)) * 1000); };
