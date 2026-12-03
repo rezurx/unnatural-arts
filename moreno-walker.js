@@ -63,6 +63,7 @@ function parseColour(str) {
 }
 function accentFor(el) {
   const card = el && el.closest ? el.closest('[data-act]') : null;
+  C.act = card ? card.dataset.act || '' : '';
   let c = card ? parseColour(getComputedStyle(card).getPropertyValue('--act')) : null;
   if (!c) c = ACC0;
   if (ACC && c[0] === ACC[0] && c[1] === ACC[1] && c[2] === ACC[2]) return;
@@ -168,7 +169,7 @@ function drawHead(M, cx, cy, s, rot, blink, look, glow, eyeGlow = 0, seamGlow = 
 }
 
 /* ---------------- the creature ---------------- */
-const C = { x: 0, y: 0, dir: 1, speed: 0, target: 0, crouch: 0, blink: 1, blinkT: 2, look: 0, eye: 0, seam: 0, port: 0.4, sink: 0,
+const C = { act: '', groove: 0, x: 0, y: 0, dir: 1, speed: 0, target: 0, crouch: 0, blink: 1, blinkT: 2, look: 0, eye: 0, seam: 0, port: 0.4, sink: 0,
   mode: 'walk', modeT: 0, plat: null, hop: null, legs: [], carry: null, drones: [], zs: [], marks: [], next: 4, clip: null, leaving: false };
 const FLOOR = { el: null, top: 0, left: 0, right: 0 };
 
@@ -368,7 +369,9 @@ function scanLinks(root) {
   C.mode = 'scan'; C.modeT = 0;
 }
 function headPose() {
-  return { x: C.x + Math.sin(now_ * 1.3) * 2 * u + C.look * 5 * u, y: C.y - 62 * u, s: 0.85 * u, rot: Math.sin(now_ * 0.9) * 0.04 + C.look * 0.07 };
+  const g = C.groove, bang = C.act === 'zl' ? Math.sin(now_ * 5.4) : 0, sway = C.act === 'wr' ? Math.sin(now_ * 1.8) : 0;
+  return { x: C.x + Math.sin(now_ * 1.3) * 2 * u + C.look * 5 * u, y: C.y - 62 * u + Math.abs(bang) * 7 * u * g,
+    s: 0.85 * u, rot: Math.sin(now_ * 0.9) * 0.04 + C.look * 0.07 + bang * 0.17 * g + sway * 0.1 * g };
 }
 function portAt() {
   const h = headPose(), c = Math.cos(h.rot), s = Math.sin(h.rot);
@@ -430,6 +433,9 @@ function update(dt, t) {
   if (C.mode === 'nap') { crouch = 1; port = 0.1; if (C.modeT > 9) { C.mode = 'walk'; C.next = 0.5; } if (rnd() < dt * 0.8) { const h = headPose(); C.zs.push({ x: h.x + 12 * u, y: h.y - 30 * u, t: 0 }); } }
   if (C.carry) { crouch = C.carry.lift < 1 ? 1 : 0; seam = 0.6; }
   const k = 1 - Math.exp(-dt * 3);
+  const mood = C.act === 'zl' || C.act === 'ch' || C.act === 'wr';
+  C.groove = lerp(C.groove, (mood && C.mode === 'walk' && C.speed < 4 && !C.carry && !C.leaving) ? 1 : 0, 1 - Math.exp(-dt * 3));
+  if (C.act === 'wr' && C.groove > 0.6 && rnd() < dt * 1.6) { const h = headPose(); C.zs.push({ x: h.x + (rnd() - 0.5) * 44 * u, y: h.y - (HAT ? 98 : 52) * h.s - 2, t: 0, g: pick(['#', 'b', '#', 'b', 'J']) }); }
   C.eye = lerp(C.eye, eye, k); C.seam = lerp(C.seam, seam, k); C.port = lerp(C.port, port, k); C.crouch = lerp(C.crouch, crouch, k); C.sink = lerp(C.sink, sink, k * 1.4);
   C.blinkT -= dt; if (C.blinkT < -0.2) C.blinkT = 2 + rnd() * 4;
   C.blink = C.mode === 'nap' ? 0.06 : C.blinkT < 0 ? Math.abs(1 + C.blinkT * 10) : 1;
@@ -460,7 +466,7 @@ function update(dt, t) {
     } else stepLegs(dt);
     const lift = C.legs.reduce((a, l) => a + (l.st >= 0 ? 1 : 0), 0);
     const base = C.plat.top - (40 - 12 * C.crouch) * u, sunk = C.plat.top + 55 * u;
-    C.y = lerp(C.y, lerp(base, sunk, C.sink) - lift * 0.8 * u + Math.sin(now_ * 1.7) * 0.8 * u, 1 - Math.exp(-dt * 8));
+    C.y = lerp(C.y, lerp(base, sunk, C.sink) - lift * 0.8 * u + Math.sin(now_ * 1.7) * 0.8 * u - (C.act === 'ch' ? Math.abs(Math.sin(now_ * 6.2)) * 9 * u * C.groove : 0), 1 - Math.exp(-dt * 8));
     if (C.leaving && (C.x < -150 * u || C.x > W + 150 * u)) { destroy(); return; }
   }
   for (const l of C.legs) {
@@ -573,7 +579,7 @@ function drawExtras() {
       ctx.globalAlpha = 0.8 + 0.2 * Math.sin(now_ * 25);
       ctx.fillText(c.subWord, r.left, r.bottom - r.height * 0.22);
       ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setTransform(1, 0, 0, 1, 0, 0);
-      for (const z of C.zs) put(z.t > 1.2 ? 'Z' : 'z', z.x, z.y, Math.max(0, 1 - z.t / 2.4), true);
+      for (const z of C.zs) put(z.g || (z.t > 1.2 ? 'Z' : 'z'), z.x, z.y, Math.max(0, 1 - z.t / 2.4), true);
       return;
     }
     const total = ctx.measureText(c.word).width;
@@ -589,7 +595,7 @@ function drawExtras() {
     ctx.shadowBlur = 0;
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  for (const z of C.zs) put(z.t > 1.2 ? 'Z' : 'z', z.x, z.y, Math.max(0, 1 - z.t / 2.4), true);
+  for (const z of C.zs) put(z.g || (z.t > 1.2 ? 'Z' : 'z'), z.x, z.y, Math.max(0, 1 - z.t / 2.4), true);
   ctx.globalAlpha = 1;
 }
 
@@ -677,7 +683,8 @@ window.MorenoWalker = {
   summon() { try { sessionStorage.removeItem(KEY); } catch (e) {} start(); },
   dismiss() { if (ON) sendHome(); },
   stop: destroy,
-  accent() { return ACC && ACC.slice(); },   // the colour he is using right now
+  accent() { return ACC && ACC.slice(); },
+  state() { return { act: C.act, groove: C.groove, mode: C.mode }; },   // for testing   // the colour he is using right now
   act(name) { if (!ON || REDUCE || C.mode === 'hop' || C.leaving) return; if (name === 'greet') greet(true); else think(performance.now(), name); },   // 'walk' 'hop' 'scan' 'grab' 'peek' 'nap'
 };
 let gone = false; try { gone = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
