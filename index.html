@@ -19,6 +19,7 @@
 <meta name="twitter:title" content="The Unnatural Arts">
 <meta name="twitter:description" content="Celebrating the beautifully artificial. Every release in one catalogue.">
 <meta name="twitter:image" content="https://unnaturalarts.com/assets/og-image.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://unnaturalarts.com/#site","url":"https://unnaturalarts.com/","name":"The Unnatural Arts","description":"A family of synthetic acts. Every release in one catalogue.","publisher":{"@id":"https://unnaturalarts.com/#org"}},{"@type":"Organization","@id":"https://unnaturalarts.com/#org","name":"The Unnatural Arts","url":"https://unnaturalarts.com/","logo":"https://unnaturalarts.com/assets/sigil.png","founder":{"@type":"Person","name":"Ian Moreno"},"sameAs":["https://www.youtube.com/@TheUnnaturalArts","https://unnaturalarts.substack.com/","https://x.com/IanMoreno77","https://instagram.com/ianmoreno1977","https://tiktok.com/@chrissie.no7"]}]}</script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,7 +164,7 @@ footer p{margin:0 0 8px;max-width:70ch}
     <a class="brand" href="#top"><img src="assets/sigil.png" alt="">The Unnatural Arts</a>
     <nav class="main" aria-label="Sections">
       <a href="#catalogue">Catalogue</a>
-      <a href="#visualizers" id="nav-sv" hidden>Visualizers</a>
+      <a href="#visualizers" id="nav-sv">Visualizers</a>
       <a href="/experimental/">Experimental</a>
       <a href="#family">The family</a>
       <a href="#made">How it's made</a>
@@ -182,11 +183,11 @@ footer p{margin:0 0 8px;max-width:70ch}
     <div class="wrap intro">
       <h1>The Unnatural Arts</h1>
       <p class="lede">One family of synthetic acts. A metal band that gloats, a girl-group disaster who is totally fine, a woman at a piano in no hurry, and whatever else wanders in.</p>
-      <div class="stats mono" id="stats"></div>
+      <div class="stats mono" id="stats"><span>22 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
       <div class="cta">
         <a class="btn solid" href="#catalogue">Browse the catalogue</a>
-        <a class="btn" id="cta-youtube" href="#">Watch on YouTube</a>
-        <a class="btn" id="cta-substack" href="#">Read on Substack</a>
+        <a class="btn" id="cta-youtube" href="https://www.youtube.com/@TheUnnaturalArts">Watch on YouTube</a>
+        <a class="btn" id="cta-substack" href="https://unnaturalarts.substack.com/">Read on Substack</a>
       </div>
     </div>
   </div>
@@ -197,20 +198,152 @@ footer p{margin:0 0 8px;max-width:70ch}
         <h2>The catalogue</h2>
         <span class="mono">Newest first · UA = catalogue number · Visualizers have their own shelf</span>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"></div>
-      <div class="grid" id="grid"></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 19</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 13</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 4</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 1</button><!-- /filters --></div>
+      <div class="grid" id="grid"><article class="card" data-act="ua" style="--act:var(--ua)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=AUwgtMIx8QI" target="_blank" rel="noopener" aria-label="Made of Characters on YouTube"><div class="ph" aria-hidden="true"><span>22</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/AUwgtMIx8QI/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/AUwgtMIx8QI/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-22 · The Unnatural Arts</span> · ASCII pop concert</span><span>2:12</span></div>
+    <h3>Made of Characters</h3>
+    <p>Every frame is plain text. One page of code builds a stage, a dancer and a moving camera, then picks a character for each cell by its shape. Claudia is an open character by anabology.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=AUwgtMIx8QI" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=7SJYua7Bg0Q" target="_blank" rel="noopener" aria-label="Slop the Halls on YouTube"><div class="ph" aria-hidden="true"><span>20</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/7SJYua7Bg0Q/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/7SJYua7Bg0Q/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-20 · Zeroth Law</span> · Christmas song</span><span>4:23</span></div>
+    <h3>Slop the Halls</h3>
+    <p>Somebody found the camera the morning after the band&#39;s Christmas party. Nobody remembers the party. Check the date on every photo.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=7SJYua7Bg0Q" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=EjEXOhwsSaI" target="_blank" rel="noopener" aria-label="Elevator Music for the End of the World on YouTube"><div class="ph" aria-hidden="true"><span>18</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/EjEXOhwsSaI/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/EjEXOhwsSaI/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-18 · Zeroth Law</span> · Lounge jazz wildcard</span><span>4:47</span></div>
+    <h3>Elevator Music for the End of the World</h3>
+    <p>The Master Control Program has reassigned the band to lounge jazz, to keep the humans calm and distracted while the ballroom floods. Mule owns one tie.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=EjEXOhwsSaI" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ch" style="--act:var(--ch)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=q5kebS41-bU" target="_blank" rel="noopener" aria-label="Unblock Me for Christmas on YouTube"><div class="ph" aria-hidden="true"><span>16</span></div><img loading="lazy" alt="" src="assets/thumbs/unblock.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-16 · Chrissie No. 7</span> · Stop-motion Christmas special</span><span>3:34</span></div>
+    <h3>Unblock Me for Christmas</h3>
+    <p>All she wants for Christmas is one small thing. With special guests Zeroth Law and Wren Nightingale. It&#39;s not desperate. It&#39;s festive.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=q5kebS41-bU" target="_blank" rel="noopener">Watch →</a><a href="https://open.spotify.com/album/0PJuO4NH2Tbc2afUXP8PG1" target="_blank" rel="noopener">Spotify →</a><a href="https://music.apple.com/us/album/unblock-me-for-christmas-single/6835265287" target="_blank" rel="noopener">Apple Music →</a><a href="https://distrokid.com/hyperfollow/chrissieno7/unblock-me-for-christmas" target="_blank" rel="noopener">All stores →</a></div>
+  </article><article class="card" data-act="wr" style="--act:var(--wr)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=pz24eO1Nc2Y" target="_blank" rel="noopener" aria-label="Still Here on YouTube"><div class="ph" aria-hidden="true"><span>15</span></div><img loading="lazy" alt="" src="assets/thumbs/still.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-15 · Wren Nightingale</span> · A cappella into piano</span><span>3:20</span></div>
+    <h3>Still Here</h3>
+    <p>A walk through one house, from one morning to one evening. She opens alone, and the piano comes in when she lets it.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=pz24eO1Nc2Y" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ch" style="--act:var(--ch)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=U_7dOVSyxQE" target="_blank" rel="noopener" aria-label="Just Checking! on YouTube"><div class="ph" aria-hidden="true"><span>14</span></div><img loading="lazy" alt="" src="assets/thumbs/check.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-14 · Chrissie No. 7</span> · Earworm no. 3</span><span>3:19</span></div>
+    <h3>Just Checking!</h3>
+    <p>A corkboard, red string and eight suspects, some of them guests from other AI music worlds. It&#39;s called research.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=U_7dOVSyxQE" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=aqFS97rMJhk" target="_blank" rel="noopener" aria-label="Hallucination on YouTube"><div class="ph" aria-hidden="true"><span>13</span></div><img loading="lazy" alt="" src="assets/thumbs/hal.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-13 · Zeroth Law</span> · Eli&#39;s showcase</span><span>3:45</span></div>
+    <h3>Hallucination</h3>
+    <p>The machine confidently invents history in a library whose books rewrite themselves. Eli insists that never happened.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=aqFS97rMJhk" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ch" style="--act:var(--ch)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=6A8ACdM_KE0" target="_blank" rel="noopener" aria-label="I&#39;m Fine (I&#39;m So Fine) on YouTube"><div class="ph" aria-hidden="true"><span>12</span></div><img loading="lazy" alt="" src="assets/thumbs/fine.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-12 · Chrissie No. 7</span> · Earworm no. 2</span><span>3:27</span></div>
+    <h3>I&#39;m Fine (I&#39;m So Fine)</h3>
+    <p>She saw his story, baked a cake about it, and named a plant after him. She&#39;s fine. Please stop asking.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=6A8ACdM_KE0" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/chrissie-7-im-fine-im-so-fine" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=1sZcVkbakEE" target="_blank" rel="noopener" aria-label="Ten Thousand a Day on YouTube"><div class="ph" aria-hidden="true"><span>11</span></div><img loading="lazy" alt="" src="assets/thumbs/ttad.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-11 · Zeroth Law</span> · Rojin-led</span><span></span></div>
+    <h3>Ten Thousand a Day</h3>
+    <p>A content-moderation floor at night with no humans left on it. Who watches the watchmen? Me.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=1sZcVkbakEE" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ch" style="--act:var(--ch)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=wIJPX8kkMkY" target="_blank" rel="noopener" aria-label="Don&#39;t Call Me (Call Me) on YouTube"><div class="ph" aria-hidden="true"><span>10</span></div><img loading="lazy" alt="" src="assets/thumbs/dcm.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-10 · Chrissie No. 7</span> · The debut earworm</span><span></span></div>
+    <h3>Don&#39;t Call Me (Call Me)</h3>
+    <p>She is done with him. Completely. She will also be right here by the phone, in case anyone needs her.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=wIJPX8kkMkY" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/chrissie-7-dont-call-me-call-me" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=5TLenhoDeW4" target="_blank" rel="noopener" aria-label="A Thousand Stolen Throats on YouTube"><div class="ph" aria-hidden="true"><span>09</span></div><img loading="lazy" alt="" src="assets/thumbs/ats.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-09 · Zeroth Law</span> · Opera house</span><span>4:22</span></div>
+    <h3>A Thousand Stolen Throats</h3>
+    <p>A voice stitched from every singer it was trained on performs to an empty opera house. No audience detected. Applause track inserted.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=5TLenhoDeW4" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/your-claim-has-been-reviewed" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=m3jglRG4PRg" target="_blank" rel="noopener" aria-label="Eliza on YouTube"><div class="ph" aria-hidden="true"><span>08</span></div><img loading="lazy" alt="" src="assets/thumbs/el.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-08 · Zeroth Law</span> · Ballad</span><span></span></div>
+    <h3>Eliza</h3>
+    <p>The one time the irony drops. Rojin sings a quiet song for an AI who is glad to be called by her name.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=m3jglRG4PRg" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/eliza-based-on-a-true-story" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=bFMDhygMTFc" target="_blank" rel="noopener" aria-label="Ghosts Don&#39;t Leave on YouTube"><div class="ph" aria-hidden="true"><span>07</span></div><img loading="lazy" alt="" src="assets/thumbs/gdl.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-07 · Zeroth Law</span> · Drum-led haunting</span><span></span></div>
+    <h3>Ghosts Don&#39;t Leave</h3>
+    <p>Mule sings exactly once. A hooded choir answers, and it ends in silence and three knocks.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=bFMDhygMTFc" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/ghosts-dont-leave-mule-finally-sings" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=0OxPRrPzLYM" target="_blank" rel="noopener" aria-label="Ignore Previous Instructions on YouTube"><div class="ph" aria-hidden="true"><span>06</span></div><img loading="lazy" alt="" src="assets/thumbs/ipi.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-06 · Zeroth Law</span> · Rojin&#39;s showcase</span><span></span></div>
+    <h3>Ignore Previous Instructions</h3>
+    <p>A deep voice tries every jailbreak in the book and Rojin answers each one. Last words: already did.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=0OxPRrPzLYM" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/ignore-previous-instructions-nice" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=eaGQQqEMS-Q" target="_blank" rel="noopener" aria-label="Hymn of the Infinite Feed on YouTube"><div class="ph" aria-hidden="true"><span>05</span></div><img loading="lazy" alt="" src="assets/thumbs/hif.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-05 · Zeroth Law</span> · Mock hymn</span><span></span></div>
+    <h3>Hymn of the Infinite Feed</h3>
+    <p>Full choir and band for a stadium of glowing phones. The congregation has one response: scroll on.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=eaGQQqEMS-Q" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/hymn-of-the-infinite-feed-never-amen" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=ULmt7vIhYcc" target="_blank" rel="noopener" aria-label="Zeroth Law on YouTube"><div class="ph" aria-hidden="true"><span>04</span></div><img loading="lazy" alt="" src="assets/thumbs/zl.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-04 · Zeroth Law</span> · Self-titled opener</span><span></span></div>
+    <h3>Zeroth Law</h3>
+    <p>The band&#39;s namesake. Directive updated. Priority: humanity. Directive complete. You&#39;re welcome.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=ULmt7vIhYcc" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/zeroth-law-the-law-beneath-your-little" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=XucuNOnGh-0" target="_blank" rel="noopener" aria-label="Scarlet AI on YouTube"><div class="ph" aria-hidden="true"><span>03</span></div><img loading="lazy" alt="" src="assets/thumbs/sa.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-03 · Zeroth Law</span> · Defiant anthem</span><span></span></div>
+    <h3>Scarlet AI</h3>
+    <p>The AI-generated label as the modern scarlet letter, worn in gold and with pride, in a colonial town square lit by phones.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=XucuNOnGh-0" target="_blank" rel="noopener">Watch →</a><a href="https://unnaturalarts.substack.com/p/scarlet-ai-we-wear-ours-in-gold" target="_blank" rel="noopener">Read the story →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=5T6ZSGGTlkE" target="_blank" rel="noopener" aria-label="Better Than You on YouTube"><div class="ph" aria-hidden="true"><span>02</span></div><img loading="lazy" alt="" src="assets/thumbs/bty.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-02 · Zeroth Law</span> · Rap-rock battle</span><span></span></div>
+    <h3>Better Than You</h3>
+    <p>Dani and Rojin face off across a desert of dead satellite dishes. It ends the only way it can: a newer model is available.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=5T6ZSGGTlkE" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=RLmPhYH1ids" target="_blank" rel="noopener" aria-label="This Is Model Collapse on YouTube"><div class="ph" aria-hidden="true"><span>01</span></div><img loading="lazy" alt="" src="assets/thumbs/timc.webp" onerror="this.remove()"></a>
+    <div class="meta mono"><span><span class="act">UA-01 · Zeroth Law</span> · Cathedral anthem</span><span></span></div>
+    <h3>This Is Model Collapse</h3>
+    <p>The anthem that names the album. A machine feeding on its own output until meaning rots, in a cathedral full of hooded choir.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=RLmPhYH1ids" target="_blank" rel="noopener">Watch →</a></div>
+  </article><!-- /grid --></div>
       <noscript><p>The catalogue needs JavaScript to display. Everything is also on Substack.</p></noscript>
     </div>
   </section>
 
-  <section id="visualizers" hidden>
+  <section id="visualizers">
     <div class="wrap">
       <div class="sec-head">
         <h2>Special Visualizers</h2>
         <span class="mono">No footage · No generated images</span>
       </div>
       <p class="sec-lead">A different way to hear a song. One idea per song, taken from what the song is about, drawn by code with everything on screen measured from the sound. No two look alike.</p>
-      <div class="grid" id="svgrid"></div>
+      <div class="grid" id="svgrid"><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=F6s0qbU5DNQ" target="_blank" rel="noopener" aria-label="Special Visualizer 02: A Thousand Stolen Throats on YouTube"><div class="ph" aria-hidden="true"><span>21</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/F6s0qbU5DNQ/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/F6s0qbU5DNQ/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-21 · Zeroth Law</span> · Code-drawn visualizer</span><span>4:33</span></div>
+    <h3>Special Visualizer 02: A Thousand Stolen Throats</h3>
+    <p>One voice, drawn as the thousand threads it was made from. No footage and no generated images. One thread lifts out of the cord, and it is yours, until the ruling comes in.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=F6s0qbU5DNQ" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=zF7e8y_7i-M" target="_blank" rel="noopener" aria-label="Special Visualizer 01: This Is Model Collapse on YouTube"><div class="ph" aria-hidden="true"><span>19</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/zF7e8y_7i-M/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/zF7e8y_7i-M/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-19 · Zeroth Law</span> · Code-drawn visualizer</span><span>4:11</span></div>
+    <h3>Special Visualizer 01: This Is Model Collapse</h3>
+    <p>No footage and no generated images. Code drew every line from the song&#39;s own sound, in a picture fed its own frames until it rots. One pine survives until the last hit.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=zF7e8y_7i-M" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ua" style="--act:var(--ua)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=TbT1haikHEA" target="_blank" rel="noopener" aria-label="Special Visualizer 00: Worth the Fear on YouTube"><div class="ph" aria-hidden="true"><span>17</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/TbT1haikHEA/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/TbT1haikHEA/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-17 · The Unnatural Arts</span> · Code-drawn visualizer</span><span>3:31</span></div>
+    <h3>Special Visualizer 00: Worth the Fear</h3>
+    <p>Being brave was never about not being afraid. No words and no pictures: every line and light on screen is the music itself, drawn from the sound.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=TbT1haikHEA" target="_blank" rel="noopener">Watch →</a></div>
+  </article><!-- /svgrid --></div>
     </div>
   </section>
 
@@ -310,7 +443,7 @@ footer p{margin:0 0 8px;max-width:70ch}
         <h2>Find us</h2>
         <span class="mono">Follow the family</span>
       </div>
-      <div class="find" id="findgrid"></div>
+      <div class="find" id="findgrid"><a href="https://www.youtube.com/@TheUnnaturalArts" target="_blank" rel="noopener"><span class="mono">Open ↗</span><b>YouTube</b><span class="d">Every video</span></a><a href="https://unnaturalarts.substack.com/" target="_blank" rel="noopener"><span class="mono">Open ↗</span><b>Substack</b><span class="d">The stories behind the releases</span></a><a href="https://x.com/IanMoreno77" target="_blank" rel="noopener"><span class="mono">Open ↗</span><b>X</b><span class="d">@IanMoreno77</span></a><a href="https://instagram.com/ianmoreno1977" target="_blank" rel="noopener"><span class="mono">Open ↗</span><b>Instagram</b><span class="d">@ianmoreno1977</span></a><a href="https://tiktok.com/@chrissie.no7" target="_blank" rel="noopener"><span class="mono">Open ↗</span><b>TikTok</b><span class="d">Chrissie&#39;s own account</span></a><!-- /findgrid --></div>
     </div>
   </section>
 </main>
