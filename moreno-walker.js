@@ -305,6 +305,16 @@ function tilt(el, side) {
 }
 function untilt(el) { const s = tilted.get(el); if (!s) return; el.style.transform = s.t; el.style.transition = s.tr; el.style.transformOrigin = s.o; tilted.delete(el); }
 
+/* On-theme words he may leave in a borrowed word's place for a moment. Only one that fits the gap is used. */
+const SWAPS = ['collapse', 'hallucinate', 'token', 'synthetic', 'slop', 'model', 'prompt', 'delve', 'vector', 'entropy', 'loss', 'gradient', 'noise', 'sample', 'train', 'weights', 'output', 'tapestry'];
+function pickSwap(word, font, width) {
+  ctx.font = font;
+  const fits = SWAPS.filter(w => w.toLowerCase() !== word.toLowerCase() && (() => { const m = ctx.measureText(w).width; return m >= width * 0.72 && m <= width * 1.12; })());
+  if (!fits.length || rnd() > 0.7) return null;
+  const w = pick(fits);
+  return word[0] === word[0].toUpperCase() && word[0] !== word[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w;
+}
+
 /* Borrow a word: hide it in place (the line keeps its shape), carry it about, then put it back. */
 function grabWord() {
   const el = C.plat.el, found = [];
@@ -326,12 +336,14 @@ function grabWord() {
   try { rg.surroundContents(span); } catch (e) { return false; }
   span.style.visibility = 'hidden'; span.dataset.morenoBorrowed = '';
   const cs = getComputedStyle(span.parentElement);
-  C.carry = { span, word: f.w, font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, t: 0, lift: 0, drop: 0, home: C.plat.el };
+  const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  C.carry = { span, word: f.w, font, t: 0, lift: 0, drop: 0, home: C.plat.el, subWord: pickSwap(f.w, font, f.r.width), subOn: false, subT: 0 };
   C.target = onPlat(f.r.left + f.r.width / 2); C.mode = 'walk'; C.crouch = 1; C.next = 2.5;
   return true;
 }
 function returnWord() {
   const c = C.carry, s = c.span;
+  if (c.drop > 0) return;
   if (!s.isConnected) { C.carry = null; return; }
   const r = s.getBoundingClientRect();
   if (r.bottom < 0 || r.top > H || !c.home.isConnected) { restoreWord(); return; }
@@ -459,7 +471,10 @@ function update(dt, t) {
   if (C.carry) {
     const c = C.carry; c.t += dt; c.lift = Math.min(1, c.lift + dt / 0.8);
     if (c.t > 20) restoreWord();   // never keep a word longer than this
-    if (C.carry && c.drop > 0) { c.drop += dt / 0.8; if (c.drop >= 1) { restoreWord(); C.next = 1; } }
+    else if (c.drop > 0) {
+      if (c.subOn) { c.subT += dt; if (c.subT > 2.2) { restoreWord(); C.next = 1; } }      // the stand-in word has had its moment
+      else { c.drop += dt / 0.8; if (c.drop >= 1) { if (c.subWord) { c.subOn = true; c.subT = 0; } else { restoreWord(); C.next = 1; } } }
+    }
   }
   if (C.drones.length) droneTick(dt);
   for (const z of C.zs) { z.t += dt; z.y -= dt * 16 * u; z.x += Math.sin(z.t * 3) * 0.3; }
@@ -554,6 +569,13 @@ function drawExtras() {
     ctx.font = c.font; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = acc;
     if (GLOW) { ctx.shadowColor = acc; ctx.shadowBlur = 8; }
     const r = s.isConnected ? s.getBoundingClientRect() : null;
+    if (c.subOn && r) {     // the stand-in word, in the accent colour, glitching slightly, sitting in the gap
+      ctx.globalAlpha = 0.8 + 0.2 * Math.sin(now_ * 25);
+      ctx.fillText(c.subWord, r.left, r.bottom - r.height * 0.22);
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const z of C.zs) put(z.t > 1.2 ? 'Z' : 'z', z.x, z.y, Math.max(0, 1 - z.t / 2.4), true);
+      return;
+    }
     const total = ctx.measureText(c.word).width;
     let cx = 0;
     for (let i = 0; i < c.word.length; i++) {
