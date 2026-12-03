@@ -28,6 +28,8 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PLATFORMS = 'h1,h2,h3,h4,p,img,figure,picture,button,blockquote,li,footer,nav,[role=img]' + (opt('platforms') ? ',' + opt('platforms') : '');
 const TEXTY = /^(H1|H2|H3|H4|P|LI|BLOCKQUOTE)$/;
 const Z = 2147483000;
+/* Seasonal hat: on in December by default. data-hat="on" or "off" overrides. */
+const HAT = opt('hat', 'auto') === 'on' || (opt('hat', 'auto') === 'auto' && new Date().getMonth() === 11);
 
 let ON = false, cv, ctx, hit, pill, mk, M, W = 0, H = 0, DPR = 1, S = 1, u = 1, CW = 4, CH = 6, PAD = 3;
 let BODY, ACC, GLOW, ACC0;
@@ -150,6 +152,13 @@ function drawHead(M, cx, cy, s, rot, blink, look, glow, eyeGlow = 0, seamGlow = 
   M.strokeStyle = sil(150); M.lineWidth = 1; M.beginPath(); M.moveTo(0, 6); M.lineTo(0, 20); M.stroke();
   M.fillStyle = sil(60); M.beginPath(); M.arc(-2.4, 22, 1, 0, TAU); M.arc(2.4, 22, 1, 0, TAU); M.fill();
   M.strokeStyle = sil(70); M.lineWidth = 1.2; M.beginPath(); M.moveTo(-6, 31); M.quadraticCurveTo(0, 32.5, 6, 31); M.stroke();
+  if (HAT) {      // a floppy winter hat: body in the sage channel, brim and pom in the accent channel
+    M.fillStyle = sil(215); M.beginPath(); M.moveTo(-29, -42); M.bezierCurveTo(-30, -68, -6, -88, 28, -86);
+    M.bezierCurveTo(22, -74, 26, -56, 30, -42); M.closePath(); M.fill();
+    M.strokeStyle = sil(60); M.lineWidth = 1; M.beginPath(); M.moveTo(-18, -56); M.quadraticCurveTo(0, -62, 20, -58); M.stroke();
+    M.fillStyle = 'rgb(0,235,0)'; M.beginPath(); M.ellipse(0, -42, 34, 6.5, -0.04, 0, TAU); M.fill();
+    M.beginPath(); M.arc(28, -87, 7.5, 0, TAU); M.fill();
+  }
   M.restore();
 }
 
@@ -421,7 +430,7 @@ function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
   // the body: paint grey shapes into a small mask around the creature, then fill each cell with a matched glyph
   const h = headPose();
-  let x0 = C.x - 100 * u, x1 = C.x + 100 * u, y0 = h.y - 52 * h.s - 8, y1 = C.y + 10;
+  let x0 = C.x - 100 * u, x1 = C.x + 100 * u, y0 = h.y - (HAT ? 98 : 52) * h.s - 8, y1 = C.y + 10;
   for (const l of C.legs) { x0 = Math.min(x0, l.pts[2] - 6, l.fx - 6); x1 = Math.max(x1, l.pts[2] + 6, l.fx + 6); y0 = Math.min(y0, l.pts[3] - 6); y1 = Math.max(y1, l.fy + 6); }
   if (x1 < 0 || x0 > W || y1 < 0 || y0 > H) { drawExtras(); return; }
   const ox = Math.floor(x0 / CW) * CW, oy = Math.floor(y0 / CH) * CH;
@@ -509,7 +518,7 @@ function drawExtras() {
     let cx = 0;
     for (let i = 0; i < c.word.length; i++) {
       const ch = c.word[i], w = ctx.measureText(ch).width;
-      const hx = h.x - total / 2 + cx, hy = h.y - 52 * h.s - 8 + Math.sin(now_ * 3 + i * 0.6) * 2;
+      const hx = h.x - total / 2 + cx, hy = h.y - (HAT ? 98 : 52) * h.s - 8 + Math.sin(now_ * 3 + i * 0.6) * 2;
       const sx = r ? r.left + cx : hx, sy = r ? r.bottom - r.height * 0.22 : hy;
       const e = c.drop > 0 ? 1 - smooth(clamp(c.drop * 1.4 - i * 0.04, 0, 1)) : smooth(clamp(c.lift * 1.4 - i * 0.05, 0, 1));
       ctx.globalAlpha = 1; ctx.fillText(ch, lerp(sx, hx, e), lerp(sy, hy, e) - Math.sin(Math.PI * e) * 14);
@@ -533,7 +542,7 @@ function resize() {
 }
 function showPill() {
   const h = headPose();
-  pill.style.left = clamp(h.x - 90, 8, W - 190) + 'px'; pill.style.top = clamp(h.y - 52 * h.s - 44, 8, H - 50) + 'px';
+  pill.style.left = clamp(h.x - 90, 8, W - 190) + 'px'; pill.style.top = clamp(h.y - (HAT ? 98 : 52) * h.s - 44, 8, H - 50) + 'px';
   pill.style.display = 'block';
   clearTimeout(showPill.t); showPill.t = setTimeout(() => pill.style.display = 'none', 5000);
 }
