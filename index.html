@@ -183,7 +183,7 @@ footer p{margin:0 0 8px;max-width:70ch}
     <div class="wrap intro">
       <h1>The Unnatural Arts</h1>
       <p class="lede">One family of synthetic acts. A metal band that gloats, a girl-group disaster who is totally fine, a woman at a piano in no hurry, and whatever else wanders in.</p>
-      <div class="stats mono" id="stats"><span>22 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
+      <div class="stats mono" id="stats"><span>23 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
       <div class="cta">
         <a class="btn solid" href="#catalogue">Browse the catalogue</a>
         <a class="btn" id="cta-youtube" href="https://www.youtube.com/@TheUnnaturalArts">Watch on YouTube</a>
@@ -198,8 +198,14 @@ footer p{margin:0 0 8px;max-width:70ch}
         <h2>The catalogue</h2>
         <span class="mono">Newest first · UA = catalogue number · Visualizers have their own shelf</span>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 19</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 13</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 4</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 1</button><!-- /filters --></div>
-      <div class="grid" id="grid"><article class="card" data-act="ua" style="--act:var(--ua)">
+      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 20</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 14</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 4</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 1</button><!-- /filters --></div>
+      <div class="grid" id="grid"><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=iDrd-2RtoJ8" target="_blank" rel="noopener" aria-label="Alignment: 5 Code-Drawn Visuals, 1 Song on YouTube"><div class="ph" aria-hidden="true"><span>23</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/iDrd-2RtoJ8/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/iDrd-2RtoJ8/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-23 · Zeroth Law</span> · Open-source tool sizzle</span><span>1:09</span></div>
+    <h3>Alignment: 5 Code-Drawn Visuals, 1 Song</h3>
+    <p>Five free, open-source engines get twelve seconds each of &quot;Alignment&quot;: Fourier circles, a tunnel of 3D type, live ASCII, a title sequence and MilkDrop. Every hit lands on a beat measured from the track.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=iDrd-2RtoJ8" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ua" style="--act:var(--ua)">
     <a class="thumb" href="https://www.youtube.com/watch?v=AUwgtMIx8QI" target="_blank" rel="noopener" aria-label="Made of Characters on YouTube"><div class="ph" aria-hidden="true"><span>22</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/AUwgtMIx8QI/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/AUwgtMIx8QI/hqdefault.jpg'}else{this.remove()}"></a>
     <div class="meta mono"><span><span class="act">UA-22 · The Unnatural Arts</span> · ASCII pop concert</span><span>2:12</span></div>
     <h3>Made of Characters</h3>
@@ -538,7 +544,9 @@ const RELEASES = [
   { act:"zl", title:"Special Visualizer 02: A Thousand Stolen Throats", series:"sv", kind:"Code-drawn visualizer", time:"4:33", youtube:"F6s0qbU5DNQ", substack:"", img:"", soon:"",
     pitch:"One voice, drawn as the thousand threads it was made from. No footage and no generated images. One thread lifts out of the cord, and it is yours, until the ruling comes in." },
   { act:"ua", title:"Made of Characters", kind:"ASCII pop concert", time:"2:12", youtube:"AUwgtMIx8QI", substack:"", img:"", soon:"",
-    pitch:"Every frame is plain text. One page of code builds a stage, a dancer and a moving camera, then picks a character for each cell by its shape. Claudia is an open character by anabology." }
+    pitch:"Every frame is plain text. One page of code builds a stage, a dancer and a moving camera, then picks a character for each cell by its shape. Claudia is an open character by anabology." },
+  { act:"zl", title:"Alignment: 5 Code-Drawn Visuals, 1 Song", kind:"Open-source tool sizzle", time:"1:09", youtube:"iDrd-2RtoJ8", substack:"", img:"", soon:"",
+    pitch:"Five free, open-source engines get twelve seconds each of \"Alignment\": Fourier circles, a tunnel of 3D type, live ASCII, a title sequence and MilkDrop. Every hit lands on a beat measured from the track." }
 ];
 
 /* TABLED until official release (add back at the bottom of the list when they come out):
