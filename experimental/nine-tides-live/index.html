@@ -105,6 +105,7 @@ footer{bottom:calc(clamp(16px,3.5vh,55px) + env(safe-area-inset-bottom))}
  .wave{height:28px}.time{font-size:11px}#transform{min-height:34px}
 }
 @media(max-width:370px){#stems button{font-size:10px;gap:3px}#stems{gap:3px 0}.time{font-size:10px}#transform{padding:0 9px}.tools{gap:0}#hint{font-size:10px}.small{letter-spacing:.12em}}
+#back{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:30px;border:1px solid #c0cedb44;color:var(--smoke);font-size:12px;letter-spacing:.05em;text-decoration:none;margin-right:6px}#back:hover{color:var(--sun);border-color:#f5d8a376}@media(max-width:620px){#back .t{display:none}#back{padding:0 10px;margin-right:2px}}
 </style>
 </head>
 <body>
@@ -122,6 +123,7 @@ footer{bottom:calc(clamp(16px,3.5vh,55px) + env(safe-area-inset-bottom))}
   <div><h1>Nine Tides</h1><div class="small">Elephant Island</div></div>
  </div>
  <div class="tools">
+  <a id="back" href="/films/nine-tides-the-observer/" title="Back to Nine Tides: The Observer" aria-label="Back to the film">&larr;<span class="t"> Back to the film</span></a>
   <button id="transform" aria-pressed="false" title="Separate the whale into nine musical currents">
    <svg viewBox="0 0 24 24"><path d="M2 8C9 -1 14 17 22 7M2 13C9 3 14 21 22 12M2 18C9 8 14 26 22 17"/></svg><span>Unravel</span>
   </button>
