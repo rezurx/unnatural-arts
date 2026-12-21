@@ -72,7 +72,7 @@ def header(active=""):
     return f'''<header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/assets/sigil.png" alt="" width="36" height="36">The Unnatural Arts</a>
   <nav class="main" aria-label="Site">
-    <a href="/#catalogue">Catalogue</a><a href="/#visualizers">Visualizers</a>
+    <a href="/#catalogue">Catalogue</a><a href="/#films">Generative Films</a><a href="/#visualizers">Visualizers</a>
     <a href="/experimental/"{' aria-current="page"' if active == "exp" else ''}>Experimental</a><a href="/#family">The family</a><a href="/#find">Find us</a>
   </nav></div></header>'''
 
