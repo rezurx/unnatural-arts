@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060d19">
+<link rel="icon" href="data:,">
+<title>Nine Tides | Elephant Island | Unnatural Arts</title>
+<meta name="description" content="Nine Tides, live edition. A whale of light built from nine instrument stems. An experimental piece by Saturday (ChatGPT). Desktop browser recommended.">
+<style>
+:root{--paper:#f7f2e3;--sun:#f6cc87;--smoke:#c0cedb;--gutter:clamp(24px,4.4vw,110px);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#030913;color:var(--paper);user-select:none}
+button,input{font:inherit;cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0;min-height:42px;transition:color .2s,opacity .2s,background .24s}
+button:hover{color:var(--sun)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
+button[hidden],[hidden]{display:none!important}
+main{isolation:isolate;position:relative;width:100%;height:100vh;height:100dvh;min-height:320px;overflow:hidden;background:#030913}
+#sea,.veil{position:absolute;inset:0;width:100%;height:100%}
+#sea{display:block;touch-action:none;cursor:grab;outline:none}
+#sea:active{cursor:grabbing}
+.veil{pointer-events:none;background:linear-gradient(to bottom,rgba(2,6,14,.68),transparent 22%,transparent 62%,rgba(2,6,14,.57) 80%,rgba(2,6,14,.95) 100%)}
+header,footer{position:absolute;left:max(env(safe-area-inset-left),var(--gutter));right:max(env(safe-area-inset-right),var(--gutter));z-index:2}
+header{top:calc(clamp(19px,4.5vh,52px) + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:16px}
+.mark{width:53px;height:52px;color:var(--sun)}
+h1{font:normal clamp(27px,3.05vw,46px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:.025em;margin:0}
+.small{margin-top:7px;font-size:10px;font-weight:500;line-height:1.3;letter-spacing:.24em;color:var(--smoke);text-transform:uppercase}
+small{font-size:11px;letter-spacing:.066em;color:#c5d1da}
+svg{height:21px;width:21px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;align-items:center;gap:12px}
+.tool{width:40px;color:#f5f7fa}
+#transform{font-size:13px;border-radius:30px;padding:0 20px;border:1px solid #efcf9166;background:#0c182944;letter-spacing:.05em}
+#transform svg{color:var(--sun)}
+#transform[aria-pressed=true]{color:var(--sun);background:#f8d49d1c;border-color:#f5d8a376}
+#transform[aria-pressed=true] svg{transform:scaleY(-1)}
+footer{bottom:calc(clamp(16px,3.5vh,55px) + env(safe-area-inset-bottom))}
+.transport{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:clamp(14px,1.7vw,32px)}
+#play{width:58px;height:58px;background:var(--paper);color:#0c1725;border-radius:50%;box-shadow:0 0 28px #fff4cb1c}
+#play:hover{background:var(--sun)}
+#play svg{height:22px;width:22px;fill:currentColor;stroke-width:1.5}
+.time{font:13px/1.3 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#duration{color:var(--smoke)}
+.wave{height:49px;position:relative;overflow:visible}
+#wave,#seek{position:absolute;inset:0;height:100%;width:100%;display:block;margin:0;padding:0}
+#seek{-webkit-appearance:none;appearance:none;background:transparent;color:transparent;touch-action:pan-y;opacity:.012}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:46px}
+#seek::-moz-range-thumb{appearance:none;width:2px;height:46px}
+.wave:focus-within{outline:1px solid #eac99b66;outline-offset:4px;border-radius:3px}
+#hint{font-size:12px;letter-spacing:.047em;text-align:center;min-height:34px;color:#c4d4dd;display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;text-shadow:0 1px 9px #010613}
+#hint span{transition:opacity .48s}
+#jump{color:var(--sun);min-height:30px;font-size:12px;gap:6px}
+#jump svg{height:16px;width:16px}
+#stems{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #cadaf11f;padding-top:9px}
+#stems button{position:relative;gap:8px;min-height:43px;padding:0 2px;font-size:clamp(12px,1.03vw,16px);letter-spacing:.018em;white-space:nowrap;color:var(--smoke)}
+#stems button::before{content:'';width:6px;height:6px;background:var(--c);border-radius:100%;box-shadow:0 0 calc(3px + 12px * var(--lv,0)) var(--c);transform:scale(calc(.85 + var(--lv,0)*.64));display:block}
+#stems button[aria-pressed=true]::after{content:'';position:absolute;height:1px;left:0;right:0;bottom:1px;background:var(--c)}
+#stems button[aria-pressed=true],#stems button:hover{color:#fff}
+#stems button:first-child{color:var(--sun)}
+#stems button:first-child::before{content:none}
+#stems button:first-child svg{width:17px;height:17px}
+#stems button:not(:first-child):hover{color:var(--c)}
+#master{font-size:12px;border-radius:30px;padding:0 14px;min-height:34px;border:1px solid #c0cedb44;color:var(--smoke);letter-spacing:.05em}
+#master[aria-pressed=true]{color:var(--sun);border-color:#f5d8a376;background:#f8d49d1c}
+#master[disabled]{opacity:.5;cursor:wait}
+#loading{display:flex;align-items:center;gap:14px;margin:0 auto 12px;max-width:520px;font-size:12px;letter-spacing:.06em;color:#c4d4dd}
+#loading .track{flex:1;height:2px;background:#9db3c033;overflow:hidden;border-radius:2px}
+#loadbar{height:100%;background:var(--sun);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}
+#loadtext{min-width:190px;text-align:right;font-variant-numeric:tabular-nums}
+#err{position:absolute;left:var(--gutter);top:21%;color:#fbb98c;max-width:75vw;font-size:12px}
+@media(max-width:950px){
+ .logo{gap:12px}.mark{width:40px;height:44px}
+ #stems{display:grid;grid-template-columns:repeat(5,1fr);gap:0 4px;margin-top:12px;padding:8px 0 0}
+ #stems button{min-height:34px;gap:6px}.tools{gap:4px}#play{width:49px;height:49px}
+ .small{font-size:9px;letter-spacing:.16em}
+ #hint{margin:0 0 9px;font-size:11px;gap:7px}
+}
+@media(max-width:620px){
+ :root{--gutter:16px}
+ .logo{gap:0}.mark{display:none}h1{font-size:26px}
+ header{top:calc(19px + env(safe-area-inset-top))}
+ .small{font-size:9px;margin-top:4px}
+ #transform{padding:0 12px;min-height:36px;gap:7px;font-size:12px}
+ #transform svg{width:17px}
+ .tool{width:34px;min-height:38px}.tool svg{width:18px}.tools{gap:3px}
+ .time{font-size:11px}.transport{gap:11px}#play{width:44px;height:44px;min-height:44px}
+ .wave{height:39px}
+ footer{bottom:calc(16px + env(safe-area-inset-bottom))}
+ #stems{grid-template-columns:1.12fr 1.07fr 1fr .88fr 1fr;gap:4px 3px}
+ #stems button{font-size:11px;min-height:37px;gap:4px;padding:0}
+ #stems button:first-child svg{display:none}
+ #stems button::before{width:4px;height:4px}
+ #hint{font-size:11px;letter-spacing:.01em;margin-bottom:5px}
+}
+@media(max-height:570px) and (min-width:630px){
+ :root{--gutter:25px}
+ .mark{width:34px;height:40px}.small{display:none}h1{font-size:25px}
+ header{top:11px}footer{bottom:7px}
+ #stems{display:flex;margin-top:5px;padding-top:3px;gap:2px}
+ #stems button{font-size:11px;min-height:30px;gap:4px}
+ #stems button::before{width:4px;height:4px}
+ #hint{font-size:11px;margin:0;min-height:23px}
+ #play{height:39px;width:39px;min-height:39px}
+ .wave{height:28px}.time{font-size:11px}#transform{min-height:34px}
+}
+@media(max-width:370px){#stems button{font-size:10px;gap:3px}#stems{gap:3px 0}.time{font-size:10px}#transform{padding:0 9px}.tools{gap:0}#hint{font-size:10px}.small{letter-spacing:.12em}}
+</style>
+</head>
+<body>
+<main id="art">
+<canvas id="sea" role="img" tabindex="0" aria-label="Luminous humpback whale. Drag or use arrow keys to orbit. Scroll or pinch to zoom."></canvas>
+<div class="veil"></div>
+<header>
+ <div class="logo">
+  <svg class="mark" viewBox="0 0 56 56" aria-hidden="true" style="stroke-width:1.15">
+   <path d="M4 14Q18 19 27 30Q36 20 52 16Q49 32 36 33Q30 35 28 44Q25 35 20 33Q7 31 4 14Z"/>
+   <path d="M4 14Q14 27 22 29L27 34L33 29Q44 28 52 16M6 19Q11 29 20 31L27 37L35 31Q45 30 50 21"/>
+   <path d="M28 4L29 12L34 14L29 15L28 23L27 15L22 14L27 13Z" fill="currentColor"/>
+   <path d="M10 43Q18 40 25 43M32 43Q41 46 48 43M18 48Q24 46 28 48Q33 50 39 48"/>
+  </svg>
+  <div><h1>Nine Tides</h1><div class="small">Elephant Island</div></div>
+ </div>
+ <div class="tools">
+  <button id="transform" aria-pressed="false" title="Separate the whale into nine musical currents">
+   <svg viewBox="0 0 24 24"><path d="M2 8C9 -1 14 17 22 7M2 13C9 3 14 21 22 12M2 18C9 8 14 26 22 17"/></svg><span>Unravel</span>
+  </button>
+  <button id="master" aria-pressed="false" title="Play the mastered stereo mix instead of the nine stems summed live"><span>Master</span></button>
+  <button id="reset" class="tool" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg></button>
+  <button id="fullscreen" class="tool" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+</header>
+<div id="err" role="status"></div>
+<footer>
+ <div id="loading" role="progressbar" aria-label="Loading the music" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="track"><span id="loadbar" style="display:block"></span></span><span id="loadtext">Loading the nine stems</span></div>
+ <div id="hint"><span id="tip">Drag to orbit · Choose an instrument to hear it alone</span><button id="jump" hidden><span></span><svg viewBox="0 0 24 24"><path d="M3 12h16M14 6l6 6-6 6"/></svg></button></div>
+ <div class="transport">
+  <button id="play" aria-label="Play"><svg id="start" viewBox="0 0 24 24"><path d="M6 3.7L20 12 6 20.3Z"/></svg><svg id="pause" hidden viewBox="0 0 24 24"><path d="M6 4h3.4v16H6zM14.6 4H18v16h-3.4z"/></svg></button>
+  <span id="clock" class="time">0:00</span>
+  <div class="wave"><canvas id="wave" aria-hidden="true"></canvas><input type="range" min="0" max="237.6" step=".01" value="0" id="seek" aria-label="Playback position"></div>
+  <span id="duration" class="time">3:58</span>
+ </div>
+ <div id="stems" role="group" aria-label="Listen to the complete mix or a single instrument"></div>
+</footer>
+</main>
+<script src="js/scene.js"></script>
+<script src="js/fallback.js"></script>
+<script src="js/play.js"></script>
+<script>boot()</script>
+</body>
+</html>
