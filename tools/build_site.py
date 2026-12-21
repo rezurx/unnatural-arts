@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://unnaturalarts.com"
-FILL = ["grid", "svgrid", "filters", "stats", "findgrid"]       # containers the script fills with innerHTML
-UNHIDE = ["visualizers", "nav-sv"]                              # shown by the script when there are visualizers
+FILL = ["grid", "filmgrid", "svgrid", "filters", "stats", "findgrid"]       # containers the script fills with innerHTML
+UNHIDE = ["visualizers", "nav-sv", "films", "nav-gf"]                              # shown by the script when there are visualizers
 HREFS = ["cta-youtube", "cta-substack"]
 
 SHIM = r"""
@@ -63,6 +63,9 @@ def main():
 
     # sitemap and robots
     pages = ["/"]
+    films = ROOT / "films"
+    if films.exists():
+        pages += sorted(f"/films/{d.name}/" for d in films.iterdir() if (d / "index.html").exists())
     exp = ROOT / "experimental"
     if (exp / "index.html").exists():
         pages.append("/experimental/")
