@@ -196,7 +196,7 @@ footer p{margin:0 0 8px;max-width:70ch}
     <div class="wrap intro">
       <h1>The Unnatural Arts</h1>
       <p class="lede">One family of synthetic acts. A metal band that gloats, a girl-group disaster who is totally fine, a woman at a piano in no hurry, and whatever else wanders in.</p>
-      <div class="stats mono" id="stats"><span>31 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
+      <div class="stats mono" id="stats"><span>30 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
       <div class="cta">
         <a class="btn solid" href="#catalogue">Browse the catalogue</a>
         <a class="btn" id="cta-youtube" href="https://www.youtube.com/@TheUnnaturalArts">Watch on YouTube</a>
@@ -211,14 +211,8 @@ footer p{margin:0 0 8px;max-width:70ch}
         <h2>The catalogue</h2>
         <span class="mono">Newest first · UA = catalogue number · Visualizers have their own shelf</span>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 22</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 14</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 5</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 2</button><!-- /filters --></div>
-      <div class="grid" id="grid"><article class="card" data-act="ua" style="--act:var(--ua)">
-    <a class="thumb" href="https://www.youtube.com/watch?v=zNVV_FlsB7w" target="_blank" rel="noopener" aria-label="The Misprint on YouTube"><div class="ph" aria-hidden="true"><span>31</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/zNVV_FlsB7w/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/zNVV_FlsB7w/hqdefault.jpg'}else{this.remove()}"></a>
-    <div class="meta mono"><span><span class="act">UA-31 · The Unnatural Arts</span> · Jazz cartoon in code</span><span>4:16</span></div>
-    <h3>The Misprint</h3>
-    <p>A jazz cartoon, drawn entirely in code.</p>
-    <div class="links"><a href="https://www.youtube.com/watch?v=zNVV_FlsB7w" target="_blank" rel="noopener">Watch →</a></div>
-  </article><article class="card" data-act="ch" style="--act:var(--ch)">
+      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 21</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 14</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 5</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 1</button><!-- /filters --></div>
+      <div class="grid" id="grid"><article class="card" data-act="ch" style="--act:var(--ch)">
     <a class="thumb" href="https://www.youtube.com/watch?v=OhKqMMxNKnI" target="_blank" rel="noopener" aria-label="The Chrissie Hour Christmas Special on YouTube"><div class="ph" aria-hidden="true"><span>27</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/OhKqMMxNKnI/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/OhKqMMxNKnI/hqdefault.jpg'}else{this.remove()}"></a>
     <div class="meta mono"><span><span class="act">UA-27 · Chrissie No. 7</span> · Puppet Christmas special</span><span>14:41</span></div>
     <h3>The Chrissie Hour Christmas Special</h3>
@@ -357,6 +351,13 @@ footer p{margin:0 0 8px;max-width:70ch}
       </div>
       <p class="sec-lead">Short films where every creature, current and point of light is drawn in code and moved by the music.</p>
       <div class="grid films" id="filmgrid"><article class="card film" style="--act:var(--ua)">
+    <a class="thumb" href="/films/the-misprint/" aria-label="The Misprint: watch the film"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/zNVV_FlsB7w/maxresdefault.jpg"></a>
+    <div class="meta mono"><span>Elephant Island Music · Generative Film</span><span>4:16</span></div>
+    <h3>The Misprint</h3>
+    <p>At the Office of Exact Impressions, every lowercase i is supposed to look exactly like the next. Then one little red dot misses its mark.</p>
+    <details class="more"><summary>More</summary><p>At the Office of Exact Impressions, every lowercase i is supposed to look exactly like the next. Then one little red dot misses its mark. By the time the inspector arrives, the punctuation has a brass section and the printing press has learned to swing. A jazz cartoon, drawn entirely in code.</p></details>
+    <a class="btn" href="/films/the-misprint/">Watch the film →</a>
+  </article><article class="card film" style="--act:var(--ua)">
     <a class="thumb" href="/films/nine-tides-the-observer/" aria-label="Nine Tides: The Observer: watch the film"><img loading="lazy" alt="" src="/films/nine-tides-the-observer/poster-card.jpg"></a>
     <div class="meta mono"><span>Elephant Island Music · Generative Film</span><span>4:16</span></div>
     <h3>Nine Tides: The Observer</h3>
@@ -639,9 +640,7 @@ const RELEASES = [
   { act:"zl", title:"Special Visualizer 07: Ten Thousand a Day", series:"sv", kind:"Code-drawn visualizer", time:"3:46", youtube:"To5s6hR2xnw", substack:"", img:"", soon:"",
     pitch:"Content moderation at inhuman scale, judged the same way: one fixed rule, ten thousand items a second. No footage and no generated images. The rule punishes exactly what a listener would call the best parts." },
   { act:"zl", title:"Special Visualizer 08: Better Than You", series:"sv", kind:"Code-drawn visualizer", time:"3:18", youtube:"T1MeZcVo-Zs", substack:"", img:"", soon:"",
-    pitch:"The song boasts that every version is better: faster, higher, stronger. So we kept score. No footage and no generated images. Each of its 113 bars is a new version, measured three ways, and gold holds the record." },
-  { act:"ua", title:"The Misprint", kind:"Jazz cartoon in code", time:"4:16", youtube:"zNVV_FlsB7w", substack:"", img:"", soon:"",
-    pitch:"A jazz cartoon, drawn entirely in code." }
+    pitch:"The song boasts that every version is better: faster, higher, stronger. So we kept score. No footage and no generated images. Each of its 113 bars is a new version, measured three ways, and gold holds the record." }
 ];
 
 /* Generative Films: their own shelf, newest last. Each film has its own page under /films/<slug>/. */
@@ -649,7 +648,11 @@ const FILMS = [
   { slug:"nine-tides-the-observer", title:"Nine Tides: The Observer", category:"Elephant Island Music · Generative Film", time:"4:16",
     img:"/films/nine-tides-the-observer/poster-card.jpg",
     card:"A piano string becomes an ocean. A humpback and her calf emerge from hundreds of thousands of points of light. Nine instruments record their passage through a universe made of music. Somewhere beyond the frame, something is watching.",
-    expanded:"An unseen intelligence observes a mother humpback and her calf moving through a mathematical universe governed by an orchestral score. Nine luminous glyphs respond independently to nine instrumental recordings, forming an unfamiliar system of observation. As the two creatures draw closer, the instruments begin to disappear. Every creature, current, particle and celestial event was drawn in code." }
+    expanded:"An unseen intelligence observes a mother humpback and her calf moving through a mathematical universe governed by an orchestral score. Nine luminous glyphs respond independently to nine instrumental recordings, forming an unfamiliar system of observation. As the two creatures draw closer, the instruments begin to disappear. Every creature, current, particle and celestial event was drawn in code." },
+  { slug:"the-misprint", title:"The Misprint", category:"Elephant Island Music · Generative Film", time:"4:16",
+    img:"https://i.ytimg.com/vi/zNVV_FlsB7w/maxresdefault.jpg",
+    card:"At the Office of Exact Impressions, every lowercase i is supposed to look exactly like the next. Then one little red dot misses its mark.",
+    expanded:"At the Office of Exact Impressions, every lowercase i is supposed to look exactly like the next. Then one little red dot misses its mark. By the time the inspector arrives, the punctuation has a brass section and the printing press has learned to swing. A jazz cartoon, drawn entirely in code." }
 ];
 
 /* TABLED until official release (add back at the bottom of the list when they come out):
