@@ -196,7 +196,7 @@ footer p{margin:0 0 8px;max-width:70ch}
     <div class="wrap intro">
       <h1>The Unnatural Arts</h1>
       <p class="lede">One family of synthetic acts. A metal band that gloats, a girl-group disaster who is totally fine, a woman at a piano in no hurry, and whatever else wanders in.</p>
-      <div class="stats mono" id="stats"><span>30 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
+      <div class="stats mono" id="stats"><span>31 releases</span><span>4 acts</span><span>1 human</span><!-- /stats --></div>
       <div class="cta">
         <a class="btn solid" href="#catalogue">Browse the catalogue</a>
         <a class="btn" id="cta-youtube" href="https://www.youtube.com/@TheUnnaturalArts">Watch on YouTube</a>
@@ -211,8 +211,14 @@ footer p{margin:0 0 8px;max-width:70ch}
         <h2>The catalogue</h2>
         <span class="mono">Newest first · UA = catalogue number · Visualizers have their own shelf</span>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 21</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 14</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 5</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 1</button><!-- /filters --></div>
-      <div class="grid" id="grid"><article class="card" data-act="ch" style="--act:var(--ch)">
+      <div class="filters" id="filters" role="group" aria-label="Filter the catalogue"><button class="chip" type="button" data-f="all" aria-pressed="true">Everything · 22</button><button class="chip" type="button" data-f="zl" aria-pressed="false">Zeroth Law · 15</button><button class="chip" type="button" data-f="ch" aria-pressed="false">Chrissie No. 7 · 5</button><button class="chip" type="button" data-f="wr" aria-pressed="false">Wren Nightingale · 1</button><button class="chip" type="button" data-f="ua" aria-pressed="false">The Unnatural Arts · 1</button><!-- /filters --></div>
+      <div class="grid" id="grid"><article class="card" data-act="zl" style="--act:var(--zl)">
+    <a class="thumb" href="https://www.youtube.com/watch?v=V4TjIvppXV0" target="_blank" rel="noopener" aria-label="Babel, Rebuilt on YouTube"><div class="ph" aria-hidden="true"><span>31</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/V4TjIvppXV0/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/V4TjIvppXV0/hqdefault.jpg'}else{this.remove()}"></a>
+    <div class="meta mono"><span><span class="act">UA-31 · Zeroth Law</span> · Music video</span><span>4:15</span></div>
+    <h3>Babel, Rebuilt</h3>
+    <p>They knocked it down the first time. This time it builds itself: server halls stacked in the same spiral, fed every word anyone ever wrote. Everyone will finally speak one language. The machine picked it.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=V4TjIvppXV0" target="_blank" rel="noopener">Watch →</a></div>
+  </article><article class="card" data-act="ch" style="--act:var(--ch)">
     <a class="thumb" href="https://www.youtube.com/watch?v=OhKqMMxNKnI" target="_blank" rel="noopener" aria-label="The Chrissie Hour Christmas Special on YouTube"><div class="ph" aria-hidden="true"><span>27</span></div><img loading="lazy" alt="" src="https://i.ytimg.com/vi/OhKqMMxNKnI/maxresdefault.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/OhKqMMxNKnI/hqdefault.jpg'}else{this.remove()}"></a>
     <div class="meta mono"><span><span class="act">UA-27 · Chrissie No. 7</span> · Puppet Christmas special</span><span>14:41</span></div>
     <h3>The Chrissie Hour Christmas Special</h3>
@@ -640,7 +646,9 @@ const RELEASES = [
   { act:"zl", title:"Special Visualizer 07: Ten Thousand a Day", series:"sv", kind:"Code-drawn visualizer", time:"3:46", youtube:"To5s6hR2xnw", substack:"", img:"", soon:"",
     pitch:"Content moderation at inhuman scale, judged the same way: one fixed rule, ten thousand items a second. No footage and no generated images. The rule punishes exactly what a listener would call the best parts." },
   { act:"zl", title:"Special Visualizer 08: Better Than You", series:"sv", kind:"Code-drawn visualizer", time:"3:18", youtube:"T1MeZcVo-Zs", substack:"", img:"", soon:"",
-    pitch:"The song boasts that every version is better: faster, higher, stronger. So we kept score. No footage and no generated images. Each of its 113 bars is a new version, measured three ways, and gold holds the record." }
+    pitch:"The song boasts that every version is better: faster, higher, stronger. So we kept score. No footage and no generated images. Each of its 113 bars is a new version, measured three ways, and gold holds the record." },
+  { act:"zl", title:"Babel, Rebuilt", kind:"Music video", time:"4:15", youtube:"V4TjIvppXV0", substack:"", img:"", soon:"",
+    pitch:"They knocked it down the first time. This time it builds itself: server halls stacked in the same spiral, fed every word anyone ever wrote. Everyone will finally speak one language. The machine picked it." }
 ];
 
 /* Generative Films: their own shelf, newest last. Each film has its own page under /films/<slug>/. */
